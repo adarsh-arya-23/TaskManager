@@ -3,18 +3,10 @@ import { useParams, useNavigate } from 'react-router-dom';
 import api from '../utils/api';
 import { Habit, DailyLog } from '../types';
 import {
-    ArrowLeft,
-    Flame,
-    Trophy,
-    Calendar as CalendarIcon,
-    TrendingUp,
-    Check,
-    X,
-    Download,
-    FileText,
-    Share2,
-    ChevronLeft,
-    ChevronRight
+    ArrowLeft, Flame, Trophy, Calendar as CalendarIcon,
+    TrendingUp, Check, X, Download, FileText, Share2,
+    ChevronLeft, ChevronRight, BarChart2, Target,
+    Activity, CheckCircle, Bell
 } from 'lucide-react';
 import ThemeToggle from '../components/ThemeToggle';
 import { useAuth } from '../contexts/AuthContext';
@@ -22,6 +14,56 @@ import { generatePDFReport, generateCSVExport, generateShareableReport, copyToCl
 import { format, startOfMonth, endOfMonth, eachDayOfInterval, isToday, isFuture, parseISO, addMonths, subMonths } from 'date-fns';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 
+/* ─── Difficulty config ─────────────────────────────── */
+const DIFF_CFG = {
+    easy: { label: 'Easy', color: '#16a34a', bg: 'rgba(22,163,74,0.08)', border: '#bbf7d0', stars: '★' },
+    medium: { label: 'Medium', color: '#d97706', bg: 'rgba(217,119,6,0.08)', border: '#fde68a', stars: '★★' },
+    hard: { label: 'Hard', color: '#dc2626', bg: 'rgba(220,38,38,0.08)', border: '#fecaca', stars: '★★★' },
+} as const;
+
+/* ─── Reusable StatCard ─────────────────────────────── */
+function StatCard({
+    icon, label, value, sub, accent = '#16a34a',
+}: { icon: React.ReactNode; label: string; value: string | number; sub?: string; accent?: string }) {
+    return (
+        <div className="hd-stat-card">
+            <div className="hd-stat-icon-wrap" style={{ background: `${accent}14`, color: accent }}>
+                {icon}
+            </div>
+            <div className="hd-stat-body">
+                <p className="hd-stat-label">{label}</p>
+                <p className="hd-stat-value">{value}</p>
+                {sub && <p className="hd-stat-sub">{sub}</p>}
+            </div>
+        </div>
+    );
+}
+
+/* ─── Reusable SectionCard ──────────────────────────── */
+function SectionCard({ title, icon, topRight, children }: {
+    title: string;
+    icon?: React.ReactNode;
+    topRight?: React.ReactNode;
+    children: React.ReactNode;
+}) {
+    return (
+        <div className="hd-section-card">
+            <div className="hd-section-header">
+                <div className="flex items-center gap-2">
+                    {icon && <span className="hd-section-icon">{icon}</span>}
+                    <h2 className="hd-section-title">{title}</h2>
+                </div>
+                {topRight}
+            </div>
+            <div className="hd-section-body">{children}</div>
+        </div>
+    );
+}
+
+
+/* ═══════════════════════════════════════════════════
+   PAGE
+═══════════════════════════════════════════════════ */
 export default function HabitDetail() {
     const { habitId } = useParams<{ habitId: string }>();
     const navigate = useNavigate();
@@ -33,84 +75,72 @@ export default function HabitDetail() {
     const [selectedDate, setSelectedDate] = useState<Date | null>(null);
     const [noteText, setNoteText] = useState('');
     const [exportMessage, setExportMessage] = useState('');
+    const showExport = (msg: string) => { setExportMessage(msg); setTimeout(() => setExportMessage(''), 3500); };
     const { user } = useAuth();
 
-    useEffect(() => {
-        if (habitId) {
-            fetchHabitData();
-        }
-    }, [habitId]);
+    useEffect(() => { if (habitId) fetchHabitData(); }, [habitId]);
 
     const fetchHabitData = async () => {
         try {
             const [habitRes, logsRes] = await Promise.all([
                 api.get<Habit>(`/habits/${habitId}`),
-                api.get<DailyLog[]>(`/habits/${habitId}/logs`)
+                api.get<DailyLog[]>(`/habits/${habitId}/logs`),
             ]);
             setHabit(habitRes.data);
             setLogs(logsRes.data);
-        } catch (error) {
-            console.error('Failed to fetch habit data:', error);
+        } catch (e) {
+            console.error('Failed to fetch habit data:', e);
         } finally {
             setLoading(false);
         }
     };
 
-    const handleToggleDay = async (date: Date) => {
+    const handleToggleDay = (date: Date) => {
         if (isFuture(date) || !habit) return;
-
         const dateStr = format(date, 'yyyy-MM-dd');
-        const existingLog = logs.find(log => format(parseISO(log.date), 'yyyy-MM-dd') === dateStr);
-
-        // Set the selected date and existing note if any
+        const existing = logs.find(l => format(parseISO(l.date), 'yyyy-MM-dd') === dateStr);
         setSelectedDate(date);
-        setNoteText(existingLog?.note || '');
+        setNoteText(existing?.note || '');
         setShowNoteModal(true);
     };
 
     const handleSaveNote = async (completed: boolean) => {
         if (!selectedDate || !habit) return;
-
         const dateStr = format(selectedDate, 'yyyy-MM-dd');
-        const existingLog = logs.find(log => format(parseISO(log.date), 'yyyy-MM-dd') === dateStr);
-
+        const existing = logs.find(l => format(parseISO(l.date), 'yyyy-MM-dd') === dateStr);
         try {
-            if (existingLog) {
-                // Update existing log
-                await api.put(`/habits/${habitId}/logs/${existingLog._id}`, {
-                    completed: completed,
-                    note: noteText
-                });
+            if (existing) {
+                await api.put(`/habits/${habitId}/logs/${existing._id}`, { completed, note: noteText });
             } else {
-                // Create new log with note
-                await api.post(`/habits/${habitId}/logs`, {
-                    date: dateStr,
-                    completed: completed,
-                    note: noteText
-                });
+                await api.post(`/habits/${habitId}/logs`, { date: dateStr, completed, note: noteText });
             }
             fetchHabitData();
             setShowNoteModal(false);
             setNoteText('');
-        } catch (error) {
-            console.error('Failed to update log:', error);
+        } catch (e) {
+            console.error('Failed to update log:', e);
         }
     };
 
+
+    /* ── Loading ── */
     if (loading) {
         return (
-            <div className="min-h-screen flex items-center justify-center">
-                <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-purple-500"></div>
+            <div className="hd-root flex items-center justify-center min-h-screen">
+                <div className="hd-spinner" aria-label="Loading" />
             </div>
         );
     }
 
+    /* ── Not found ── */
     if (!habit) {
         return (
-            <div className="min-h-screen flex items-center justify-center">
+            <div className="hd-root flex items-center justify-center min-h-screen">
                 <div className="text-center">
-                    <h2 className="text-2xl font-bold mb-4">Habit not found</h2>
-                    <button onClick={() => navigate('/dashboard')} className="btn-primary">
+                    <h2 className="text-xl font-semibold mb-4" style={{ color: 'var(--hd-text)' }}>
+                        Habit not found
+                    </h2>
+                    <button onClick={() => navigate('/dashboard')} className="hd-cta-btn">
                         Back to Dashboard
                     </button>
                 </div>
@@ -118,499 +148,482 @@ export default function HabitDetail() {
         );
     }
 
-    // Calendar calculations
+    /* ── Derived data ── */
     const monthStart = startOfMonth(currentMonth);
     const monthEnd = endOfMonth(currentMonth);
     const daysInMonth = eachDayOfInterval({ start: monthStart, end: monthEnd });
-
-    // Stats calculations
-    const completedLogs = logs.filter(log => log.completed);
+    const completedLogs = logs.filter(l => l.completed);
+    const missedLogs = logs.filter(l => !l.completed);
     const completionRate = logs.length > 0 ? (completedLogs.length / logs.length) * 100 : 0;
-
-    // Chart data (last 30 days)
-    const chartData = logs
-        .slice(-30)
-        .map(log => ({
-            date: format(parseISO(log.date), 'MMM dd'),
-            completed: log.completed ? 1 : 0
-        }));
+    const chartData = logs.slice(-30).map(l => ({
+        date: format(parseISO(l.date), 'MMM d'),
+        completed: l.completed ? 1 : 0,
+    }));
+    const diff = DIFF_CFG[habit.difficultyLevel] ?? DIFF_CFG.easy;
 
     return (
-        <div className="min-h-screen p-4 md:p-8">
-            {/* Header */}
-            <div className="max-w-6xl mx-auto mb-8">
+        <div className="hd-root">
+
+            {/* ══ LEFT NAV SIDEBAR ══ */}
+            <nav className="hd-sidebar" aria-label="Habit navigation">
+                <div className="hd-sidebar-logo">
+                    <div className="hd-logo-icon" aria-hidden="true" style={{ background: habit.color }}>
+                        <span className="text-lg">💪</span>
+                    </div>
+                    <div>
+                        <p className="hd-logo-title">{habit.name}</p>
+                        <p className="hd-logo-sub">{habit.category || 'Habit'}</p>
+                    </div>
+                </div>
+
+                {/* Stat cards stacked vertically */}
+                <div className="hd-sidebar-stat-cards">
+                    <StatCard icon={<TrendingUp className="w-4 h-4" />} label="Completion Rate" value={`${completionRate.toFixed(0)}%`} sub={`${completedLogs.length} of ${logs.length} days`} accent="#16a34a" />
+                    <StatCard icon={<Flame className="w-4 h-4" />} label="Current Streak" value={`${habit.currentStreak}d`} sub="Keep it going!" accent="#f97316" />
+                    <StatCard icon={<Trophy className="w-4 h-4" />} label="Best Streak" value={`${habit.longestStreak}d`} sub="Personal record" accent="#d97706" />
+                    <StatCard icon={<CheckCircle className="w-4 h-4" />} label="Total Completions" value={habit.totalCompletions} sub="All time" accent="#0ea5e9" />
+                </div>
+
+                {/* Quick stats */}
+                <div className="hd-sidebar-stats">
+                    <div className="hd-sidebar-stat">
+                        <Flame className="w-4 h-4" style={{ color: '#f97316' }} />
+                        <div>
+                            <p className="hd-sidebar-stat-val">{habit.currentStreak}d</p>
+                            <p className="hd-sidebar-stat-lbl">Streak</p>
+                        </div>
+                    </div>
+                    <div className="hd-sidebar-stat">
+                        <Target className="w-4 h-4" style={{ color: '#16a34a' }} />
+                        <div>
+                            <p className="hd-sidebar-stat-val">{completionRate.toFixed(0)}%</p>
+                            <p className="hd-sidebar-stat-lbl">Rate</p>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Back link */}
                 <button
                     onClick={() => navigate('/dashboard')}
-                    className="btn-secondary flex items-center gap-2 mb-6"
+                    className="hd-back-btn"
+                    aria-label="Back to Dashboard"
                 >
-                    <ArrowLeft className="w-5 h-5" />
-                    Back to Dashboard
+                    <ArrowLeft className="w-4 h-4" />
+                    Dashboard
                 </button>
-                <div className="flex items-center justify-between mb-6">
-                    <div className="flex-1"></div>
-                    <ThemeToggle />
-                </div>
+            </nav>
 
-                <div className="glass-card p-6 md:p-8">
-                    <div className="flex items-start gap-4">
-                        <div
-                            className="w-16 h-16 md:w-20 md:h-20 rounded-2xl flex items-center justify-center flex-shrink-0"
-                            style={{ background: habit.color }}
-                        >
-                            <span className="text-3xl md:text-4xl">💪</span>
-                        </div>
-                        <div className="flex-1">
-                            <h1 className="text-3xl md:text-4xl font-bold mb-2">{habit.name}</h1>
-                            <p className="text-white/60 mb-4">{habit.description}</p>
-                            <div className="flex flex-wrap gap-3">
-                                <div className="badge">
-                                    <Flame className="w-4 h-4 mr-1" />
-                                    {habit.currentStreak} Day Streak
-                                </div>
-                                <div className="badge">
-                                    <Trophy className="w-4 h-4 mr-1" />
-                                    Best: {habit.longestStreak} Days
-                                </div>
-                                <div className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-blue-500/20 text-blue-300 border border-blue-500/30">
-                                    {habit.goalType === 'daily' ? '📅 Daily Goal' : '📊 Weekly Goal'}
-                                </div>
-                                <div className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold ${habit.difficultyLevel === 'easy' ? 'bg-green-500/20 text-green-300 border border-green-500/30' :
-                                    habit.difficultyLevel === 'medium' ? 'bg-yellow-500/20 text-yellow-300 border border-yellow-500/30' :
-                                        'bg-red-500/20 text-red-300 border border-red-500/30'
-                                    }`}>
-                                    {habit.difficultyLevel === 'easy' ? '⭐ Easy' :
-                                        habit.difficultyLevel === 'medium' ? '⭐⭐ Medium' :
-                                            '⭐⭐⭐ Hard'} ({habit.xpPerCompletion} XP)
-                                </div>
-                                {habit.reminderEnabled && habit.reminderTime && (
-                                    <div className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-purple-500/20 text-purple-300 border border-purple-500/30">
-                                        🔔 {habit.reminderTime}
-                                    </div>
-                                )}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            {/* ══ CONTENT GRID: main + right panel ══ */}
+            <div className="hd-content-grid">
 
-            {/* Export/Backup Section */}
-            <div className="max-w-6xl mx-auto mb-8">
-                <div className="glass-card p-6">
-                    <div className="flex items-center justify-between mb-4">
+                {/* ══ MAIN CONTENT ══ */}
+                <div className="hd-main">
+
+
+                    {/* ── Topbar ── */}
+                    <header className="hd-topbar" id="overview">
                         <div>
-                            <h2 className="text-xl font-bold flex items-center gap-2">
-                                <Download className="w-5 h-5 text-purple-400" />
-                                Export & Backup
-                            </h2>
-                            <p className="text-sm text-white/60 mt-1">Download your progress or share with others</p>
+                            <div className="flex items-center gap-2 mb-0.5">
+                                <div
+                                    className="hd-habit-icon-sm"
+                                    style={{ background: habit.color }}
+                                    aria-hidden="true"
+                                >
+                                    <span className="text-base">💪</span>
+                                </div>
+                                <h1 className="hd-page-title">{habit.name}</h1>
+                            </div>
+                            <p className="hd-page-sub">{habit.description}</p>
                         </div>
-                    </div>
 
-                    {exportMessage && (
-                        <div className="mb-4 p-3 bg-green-500/10 border border-green-500/30 rounded-lg text-green-300 text-sm">
-                            {exportMessage}
+                        <div className="flex items-center gap-3 flex-shrink-0">
+                            {/* Difficulty pill */}
+                            <span
+                                className="hd-diff-pill"
+                                style={{ background: diff.bg, color: diff.color, borderColor: diff.border }}
+                            >
+                                {diff.stars} {diff.label} · {habit.xpPerCompletion} XP
+                            </span>
+                            {/* Goal type */}
+                            <span className="hd-goal-pill">
+                                {habit.goalType === 'daily' ? '📅 Daily' : '📊 Weekly'}
+                            </span>
+                            {/* Reminder */}
+                            {habit.reminderEnabled && habit.reminderTime && (
+                                <span className="hd-reminder-pill">
+                                    <Bell className="w-3 h-3" /> {habit.reminderTime}
+                                </span>
+                            )}
+                            <ThemeToggle />
                         </div>
-                    )}
+                    </header>
 
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        {/* PDF Report */}
-                        <button
-                            onClick={() => {
-                                if (habit) {
-                                    generatePDFReport(habit, logs, user?.username || 'User');
-                                    setExportMessage('✅ PDF report downloaded successfully!');
-                                    setTimeout(() => setExportMessage(''), 3000);
-                                }
-                            }}
-                            className="flex flex-col items-center gap-3 p-6 bg-gradient-to-br from-red-500/20 to-orange-500/20 border-2 border-red-500/30 rounded-xl hover:scale-105 transition-transform group"
-                        >
-                            <div className="w-12 h-12 rounded-full bg-red-500/30 flex items-center justify-center group-hover:scale-110 transition-transform">
-                                <FileText className="w-6 h-6 text-red-300" />
-                            </div>
-                            <div className="text-center">
-                                <h3 className="font-bold text-white mb-1">PDF Report</h3>
-                                <p className="text-xs text-white/60">Detailed progress report</p>
-                            </div>
-                        </button>
 
-                        {/* CSV Export */}
-                        <button
-                            onClick={() => {
-                                if (habit) {
-                                    generateCSVExport(habit, logs);
-                                    setExportMessage('✅ CSV file downloaded successfully!');
-                                    setTimeout(() => setExportMessage(''), 3000);
-                                }
-                            }}
-                            className="flex flex-col items-center gap-3 p-6 bg-gradient-to-br from-green-500/20 to-emerald-500/20 border-2 border-green-500/30 rounded-xl hover:scale-105 transition-transform group"
-                        >
-                            <div className="w-12 h-12 rounded-full bg-green-500/30 flex items-center justify-center group-hover:scale-110 transition-transform">
-                                <Download className="w-6 h-6 text-green-300" />
-                            </div>
-                            <div className="text-center">
-                                <h3 className="font-bold text-white mb-1">CSV History</h3>
-                                <p className="text-xs text-white/60">Raw data export</p>
-                            </div>
-                        </button>
 
-                        {/* Share Report */}
-                        <button
-                            onClick={async () => {
-                                if (habit) {
-                                    const shareText = generateShareableReport(habit, logs, user?.username || 'User');
-                                    const success = await copyToClipboard(shareText);
-                                    if (success) {
-                                        setExportMessage('✅ Report copied to clipboard! Share it with your mentor.');
-                                    } else {
-                                        setExportMessage('❌ Failed to copy. Please try again.');
-                                    }
-                                    setTimeout(() => setExportMessage(''), 3000);
-                                }
-                            }}
-                            className="flex flex-col items-center gap-3 p-6 bg-gradient-to-br from-blue-500/20 to-cyan-500/20 border-2 border-blue-500/30 rounded-xl hover:scale-105 transition-transform group"
-                        >
-                            <div className="w-12 h-12 rounded-full bg-blue-500/30 flex items-center justify-center group-hover:scale-110 transition-transform">
-                                <Share2 className="w-6 h-6 text-blue-300" />
-                            </div>
-                            <div className="text-center">
-                                <h3 className="font-bold text-white mb-1">Share Report</h3>
-                                <p className="text-xs text-white/60">Copy to clipboard</p>
-                            </div>
-                        </button>
-                    </div>
-                </div>
-            </div>
 
-            {/* Stats Grid */}
-            <div className="max-w-6xl mx-auto mb-8">
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <div className="stat-card">
-                        <TrendingUp className="w-8 h-8 text-green-400 mb-2 mx-auto" />
-                        <h3 className="text-2xl font-bold mb-1">{completionRate.toFixed(0)}%</h3>
-                        <p className="text-white/60 text-sm">Completion Rate</p>
-                    </div>
-                    <div className="stat-card">
-                        <Check className="w-8 h-8 text-blue-400 mb-2 mx-auto" />
-                        <h3 className="text-2xl font-bold mb-1">{completedLogs.length}</h3>
-                        <p className="text-white/60 text-sm">Completed Days</p>
-                    </div>
-                    <div className="stat-card">
-                        <X className="w-8 h-8 text-red-400 mb-2 mx-auto" />
-                        <h3 className="text-2xl font-bold mb-1">{logs.length - completedLogs.length}</h3>
-                        <p className="text-white/60 text-sm">Missed Days</p>
-                    </div>
-                    <div className="stat-card">
-                        <Trophy className="w-8 h-8 text-purple-400 mb-2 mx-auto" />
-                        <h3 className="text-2xl font-bold mb-1">{habit.totalCompletions}</h3>
-                        <p className="text-white/60 text-sm">Total Completions</p>
-                    </div>
-                </div>
-            </div>
+                    {/* ── 2-col layout: Calendar | Heatmap+Trend ── */}
+                    <div className="hd-quad-grid">
 
-            {/* Activity Heatmap - GitHub Style */}
-            <div className="max-w-6xl mx-auto mb-8">
-                <div className="glass-card p-6 md:p-8">
-                    <h2 className="text-2xl font-bold mb-6 flex items-center gap-2">
-                        <Flame className="w-6 h-6" />
-                        Activity Heatmap
-                    </h2>
-                    <p className="text-white/60 text-sm mb-6">
-                        Your consistency over the last 12 weeks - darker colors mean better consistency!
-                    </p>
-
-                    {/* Heatmap Grid */}
-                    <div className="overflow-x-auto">
-                        <div className="inline-flex flex-col gap-1 min-w-full">
-                            {/* Day labels */}
-                            <div className="flex gap-1 mb-2">
-                                <div className="w-8"></div>
-                                {Array.from({ length: 12 }).map((_, weekIndex) => {
-                                    const weekDate = new Date();
-                                    weekDate.setDate(weekDate.getDate() - (11 - weekIndex) * 7);
-                                    return (
-                                        <div key={weekIndex} className="flex-1 min-w-[12px]">
-                                            {weekIndex % 2 === 0 && (
-                                                <span className="text-xs text-white/40">
-                                                    {format(weekDate, 'MMM')}
-                                                </span>
-                                            )}
-                                        </div>
-                                    );
-                                })}
-                            </div>
-
-                            {/* Heatmap rows for each day of week */}
-                            {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((dayName, dayIndex) => (
-                                <div key={dayName} className="flex gap-1 items-center">
-                                    <div className="w-8 text-xs text-white/40">{dayName}</div>
-                                    <div className="flex gap-1 flex-1">
-                                        {Array.from({ length: 12 }).map((_, weekIndex) => {
-                                            const cellDate = new Date();
-                                            cellDate.setDate(cellDate.getDate() - (11 - weekIndex) * 7 - (cellDate.getDay() - dayIndex));
-
-                                            const dateStr = format(cellDate, 'yyyy-MM-dd');
-                                            const log = logs.find(l => format(parseISO(l.date), 'yyyy-MM-dd') === dateStr);
-                                            const isCompleted = log?.completed;
-                                            const isFutureDate = isFuture(cellDate);
-                                            const hasNote = log?.note && log.note.trim().length > 0;
-
-                                            let bgColor = 'bg-white/5'; // No activity
-                                            if (isFutureDate) {
-                                                bgColor = 'bg-white/5 opacity-30';
-                                            } else if (isCompleted) {
-                                                bgColor = 'bg-green-500/80'; // Completed - bright green
-                                            } else if (log && !isCompleted) {
-                                                bgColor = 'bg-red-500/40'; // Missed - red
-                                            }
-
-                                            return (
-                                                <div
-                                                    key={`${weekIndex}-${dayIndex}`}
-                                                    className={`flex-1 aspect-square rounded-sm ${bgColor} hover:ring-2 hover:ring-purple-400 transition-all cursor-pointer relative group min-w-[12px]`}
-                                                    title={`${dateStr}${isCompleted ? ' - Completed' : log ? ' - Missed' : ' - No activity'}${hasNote ? `\n📝 ${log.note}` : ''}`}
-                                                    onClick={() => !isFutureDate && handleToggleDay(cellDate)}
-                                                >
-                                                    {hasNote && (
-                                                        <span className="absolute inset-0 flex items-center justify-center text-[8px]">📝</span>
-                                                    )}
-                                                </div>
-                                            );
-                                        })}
+                        {/* LEFT ─ Activity Calendar (full height) */}
+                        <div className="hd-quad-left" id="calendar">
+                            <SectionCard
+                                title="Activity Calendar"
+                                icon={<CalendarIcon className="w-4 h-4" style={{ color: '#16a34a' }} />}
+                                topRight={
+                                    <div className="flex items-center gap-2">
+                                        <button onClick={() => setCurrentMonth(subMonths(currentMonth, 1))} className="hd-icon-btn" aria-label="Previous month">
+                                            <ChevronLeft className="w-4 h-4" />
+                                        </button>
+                                        <span className="hd-month-label">{format(currentMonth, 'MMM yyyy')}</span>
+                                        <button onClick={() => setCurrentMonth(addMonths(currentMonth, 1))} className="hd-icon-btn" aria-label="Next month">
+                                            <ChevronRight className="w-4 h-4" />
+                                        </button>
                                     </div>
+                                }
+                            >
+                                <div className="hd-cal-week-headers">
+                                    {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map(d => (
+                                        <div key={d} className="hd-cal-day-label">{d}</div>
+                                    ))}
+                                </div>
+                                <div className="hd-cal-grid" role="grid" aria-label="Activity calendar">
+                                    {Array.from({ length: monthStart.getDay() }).map((_, i) => (
+                                        <div key={`e-${i}`} role="gridcell" aria-hidden="true" />
+                                    ))}
+                                    {daysInMonth.map(day => {
+                                        const dateStr = format(day, 'yyyy-MM-dd');
+                                        const log = logs.find(l => format(parseISO(l.date), 'yyyy-MM-dd') === dateStr);
+                                        const done = log?.completed;
+                                        const missed = log && !log.completed;
+                                        const todayDay = isToday(day);
+                                        const future = isFuture(day);
+                                        const hasNote = log?.note?.trim().length;
+                                        let cellClass = 'hd-cal-cell';
+                                        if (done) cellClass += ' hd-cal-done';
+                                        else if (missed) cellClass += ' hd-cal-missed';
+                                        else if (todayDay) cellClass += ' hd-cal-today';
+                                        else if (future) cellClass += ' hd-cal-future';
+                                        else cellClass += ' hd-cal-empty';
+                                        return (
+                                            <button key={dateStr} role="gridcell" onClick={() => handleToggleDay(day)} disabled={future} className={cellClass}
+                                                title={`${format(day, 'MMM d')}${done ? ' · Completed' : missed ? ' · Missed' : ''}${hasNote ? ` · 📝 ${log!.note}` : ''}`}
+                                                aria-label={`${format(day, 'MMMM d')}${done ? ', completed' : missed ? ', missed' : ''}`} aria-pressed={Boolean(done)}>
+                                                <span className="hd-cal-day-num">{format(day, 'd')}</span>
+                                                {hasNote && <span className="hd-cal-note-dot" aria-hidden="true" />}
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                                <div className="hd-cal-legend">
+                                    {[{ cls: 'hd-leg-done', label: 'Completed' }, { cls: 'hd-leg-missed', label: 'Missed' }, { cls: 'hd-leg-today', label: 'Today' }].map(({ cls, label }) => (
+                                        <div key={label} className="flex items-center gap-1.5">
+                                            <div className={`hd-leg-swatch ${cls}`} aria-hidden="true" />
+                                            <span className="hd-leg-label">{label}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </SectionCard>
+                        </div>
+
+                        {/* RIGHT ─ Heatmap (top) + Trend (bottom) */}
+                        <div className="hd-quad-right-col">
+
+                            {/* Heatmap */}
+                            <SectionCard
+                                title="Activity Heatmap"
+                                icon={<Activity className="w-4 h-4" style={{ color: '#16a34a' }} />}
+                                topRight={<span className="hd-section-badge">Last 12 weeks</span>}
+                            >
+                                <div id="heatmap" className="overflow-x-auto">
+                                    <div className="hd-heatmap-wrap">
+                                        <div className="flex gap-1 mb-1.5 pl-8">
+                                            {Array.from({ length: 12 }).map((_, wi) => {
+                                                const d = new Date();
+                                                d.setDate(d.getDate() - (11 - wi) * 7);
+                                                return (
+                                                    <div key={wi} className="flex-1 min-w-[14px]">
+                                                        {wi % 3 === 0 && (
+                                                            <span className="hd-heatmap-month">{format(d, 'MMM')}</span>
+                                                        )}
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
+                                        {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((dayName, di) => (
+                                            <div key={dayName} className="flex gap-1 items-center">
+                                                <div className="hd-heatmap-day-lbl">{dayName}</div>
+                                                <div className="flex gap-1 flex-1">
+                                                    {Array.from({ length: 12 }).map((_, wi) => {
+                                                        const cd = new Date();
+                                                        cd.setDate(cd.getDate() - (11 - wi) * 7 - (cd.getDay() - di));
+                                                        const ds = format(cd, 'yyyy-MM-dd');
+                                                        const log = logs.find(l => format(parseISO(l.date), 'yyyy-MM-dd') === ds);
+                                                        const future = isFuture(cd);
+                                                        let cellCls = 'hd-heat-cell';
+                                                        if (future) cellCls += ' hd-heat-future';
+                                                        else if (log?.completed) cellCls += ' hd-heat-done';
+                                                        else if (log && !log.completed) cellCls += ' hd-heat-missed';
+                                                        else cellCls += ' hd-heat-empty';
+                                                        return (
+                                                            <button key={`${wi}-${di}`} className={cellCls}
+                                                                onClick={() => !future && handleToggleDay(cd)}
+                                                                title={`${ds}${log?.completed ? ' · Completed' : log ? ' · Missed' : ''}${log?.note ? ` · 📝 ${log.note}` : ''}`}
+                                                                aria-label={`${ds}${log?.completed ? ', completed' : log ? ', missed' : ''}`}
+                                                            />
+                                                        );
+                                                    })}
+                                                </div>
+                                            </div>
+                                        ))}
+                                        <div className="hd-heatmap-legend">
+                                            <span className="hd-heatmap-legend-label">Less</span>
+                                            {['hd-heat-empty', 'hd-heat-done hd-heat-done-25', 'hd-heat-done hd-heat-done-50', 'hd-heat-done hd-heat-done-75', 'hd-heat-done'].map((c, i) => (
+                                                <div key={i} className={`hd-heat-leg-cell ${c}`} aria-hidden="true" />
+                                            ))}
+                                            <span className="hd-heatmap-legend-label">More</span>
+                                            <div className="hd-heat-leg-cell hd-heat-missed" aria-hidden="true" />
+                                            <span className="hd-heatmap-legend-label">Missed</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </SectionCard>
+
+                            {/* 30-Day Trend */}
+                            {chartData.length > 0 ? (
+                                <SectionCard
+                                    title="30-Day Trend"
+                                    icon={<TrendingUp className="w-4 h-4" style={{ color: '#16a34a' }} />}
+                                    topRight={<span className="hd-section-badge">{chartData.length} data points</span>}
+                                >
+                                    <div id="trend" className="hd-chart-wrap">
+                                        <ResponsiveContainer width="100%" height={200}>
+                                            <LineChart data={chartData} margin={{ top: 4, right: 8, left: -24, bottom: 0 }}>
+                                                <CartesianGrid strokeDasharray="3 3" stroke="var(--hd-border)" />
+                                                <XAxis dataKey="date" stroke="var(--hd-text-muted)" tick={{ fontSize: 11 }} tickLine={false} />
+                                                <YAxis stroke="var(--hd-text-muted)" tick={{ fontSize: 11 }} tickLine={false} ticks={[0, 1]} tickFormatter={v => v === 1 ? '✓' : '✕'} />
+                                                <Tooltip
+                                                    contentStyle={{ background: 'var(--hd-surface)', border: '1px solid var(--hd-border)', borderRadius: '8px', fontSize: '12px', color: 'var(--hd-text)' }}
+                                                    formatter={(v: any) => [v === 1 ? 'Completed ✓' : 'Missed ✕', '']}
+                                                />
+                                                <Line type="monotone" dataKey="completed" stroke="#16a34a" strokeWidth={2} dot={{ fill: '#16a34a', r: 3, strokeWidth: 0 }} activeDot={{ r: 5, strokeWidth: 0 }} />
+                                            </LineChart>
+                                        </ResponsiveContainer>
+                                    </div>
+                                </SectionCard>
+                            ) : (
+                                <SectionCard
+                                    title="30-Day Trend"
+                                    icon={<TrendingUp className="w-4 h-4" style={{ color: '#16a34a' }} />}
+                                >
+                                    <div className="hd-quad-empty">
+                                        <TrendingUp className="w-8 h-8" style={{ color: 'var(--hd-text-muted)', opacity: 0.4 }} />
+                                        <p className="hd-quad-empty-text">No log data yet.<br />Complete habits to see your trend.</p>
+                                    </div>
+                                </SectionCard>
+                            )}
+
+                        </div>{/* /hd-quad-right-col */}
+
+                    </div>{/* /hd-quad-grid */}
+
+                </div>{/* /hd-main */}
+
+                {/* ══ RIGHT PANEL ══ */}
+                <aside className="hd-right-panel" aria-label="Habit insights">
+
+                    {/* ── Stats Summary ── */}
+                    <div className="hd-rp-card">
+                        <div className="hd-rp-card-header">
+                            <BarChart2 className="w-4 h-4" style={{ color: '#16a34a' }} />
+                            <span className="hd-rp-card-title">Overview</span>
+                        </div>
+                        <div className="hd-rp-overview-grid">
+                            {[
+                                { label: 'Rate', value: `${completionRate.toFixed(0)}%`, color: '#16a34a' },
+                                { label: 'Streak', value: `${habit.currentStreak}d`, color: '#f97316' },
+                                { label: 'Best', value: `${habit.longestStreak}d`, color: '#d97706' },
+                                { label: 'Total', value: habit.totalCompletions, color: '#0ea5e9' },
+                                { label: 'Missed', value: missedLogs.length, color: '#ef4444' },
+                                { label: 'XP/day', value: `+${habit.xpPerCompletion}`, color: '#8b5cf6' },
+                            ].map(({ label, value, color }) => (
+                                <div key={label} className="hd-rp-overview-cell">
+                                    <p className="hd-rp-overview-val" style={{ color }}>{value}</p>
+                                    <p className="hd-rp-overview-label">{label}</p>
                                 </div>
                             ))}
                         </div>
                     </div>
 
-                    {/* Heatmap Legend */}
-                    <div className="flex items-center gap-3 mt-6 pt-6 border-t border-white/10">
-                        <span className="text-sm text-white/60">Less</span>
-                        <div className="flex gap-1">
-                            <div className="w-4 h-4 rounded-sm bg-white/5"></div>
-                            <div className="w-4 h-4 rounded-sm bg-green-500/20"></div>
-                            <div className="w-4 h-4 rounded-sm bg-green-500/40"></div>
-                            <div className="w-4 h-4 rounded-sm bg-green-500/60"></div>
-                            <div className="w-4 h-4 rounded-sm bg-green-500/80"></div>
+                    {/* ── Completion progress ring ── */}
+                    <div className="hd-rp-card">
+                        <div className="hd-rp-card-header">
+                            <TrendingUp className="w-4 h-4" style={{ color: '#16a34a' }} />
+                            <span className="hd-rp-card-title">Completion</span>
                         </div>
-                        <span className="text-sm text-white/60">More</span>
-                        <div className="ml-4 flex items-center gap-2">
-                            <div className="w-4 h-4 rounded-sm bg-red-500/40"></div>
-                            <span className="text-sm text-white/60">Missed</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            {/* Calendar */}
-            <div className="max-w-6xl mx-auto mb-8">
-                <div className="glass-card p-6 md:p-8">
-                    <div className="flex items-center justify-between mb-6">
-                        <h2 className="text-2xl font-bold flex items-center gap-2">
-                            <CalendarIcon className="w-6 h-6" />
-                            Activity Calendar
-                        </h2>
-                        <div className="flex items-center gap-4">
-                            <button
-                                onClick={() => setCurrentMonth(subMonths(currentMonth, 1))}
-                                className="p-2 hover:bg-white/10 rounded-full transition-colors"
-                            >
-                                <ChevronLeft className="w-5 h-5" />
-                            </button>
-                            <div className="text-white/60 font-semibold min-w-[140px] text-center">
-                                {format(currentMonth, 'MMMM yyyy')}
+                        <div className="hd-rp-ring-wrap">
+                            <svg className="hd-rp-ring" viewBox="0 0 64 64" aria-hidden="true">
+                                <circle cx="32" cy="32" r="28" fill="none" stroke="var(--hd-border)" strokeWidth="6" />
+                                <circle cx="32" cy="32" r="28" fill="none" stroke="#16a34a" strokeWidth="6"
+                                    strokeDasharray={`${2 * Math.PI * 28}`}
+                                    strokeDashoffset={`${2 * Math.PI * 28 * (1 - completionRate / 100)}`}
+                                    strokeLinecap="round"
+                                    style={{ transform: 'rotate(-90deg)', transformOrigin: 'center', transition: 'stroke-dashoffset 0.6s ease' }}
+                                />
+                            </svg>
+                            <div className="hd-rp-ring-inner">
+                                <span className="hd-rp-ring-pct">{completionRate.toFixed(0)}%</span>
+                                <span className="hd-rp-ring-sub">done</span>
                             </div>
-                            <button
-                                onClick={() => setCurrentMonth(addMonths(currentMonth, 1))}
-                                className="p-2 hover:bg-white/10 rounded-full transition-colors"
-                            >
-                                <ChevronRight className="w-5 h-5" />
-                            </button>
+                        </div>
+                        <div className="hd-rp-ring-stats">
+                            <div className="hd-rp-ring-stat">
+                                <span className="hd-rp-ring-stat-val" style={{ color: '#16a34a' }}>{completedLogs.length}</span>
+                                <span className="hd-rp-ring-stat-lbl">Done</span>
+                            </div>
+                            <div className="hd-rp-ring-stat">
+                                <span className="hd-rp-ring-stat-val" style={{ color: '#ef4444' }}>{missedLogs.length}</span>
+                                <span className="hd-rp-ring-stat-lbl">Missed</span>
+                            </div>
+                            <div className="hd-rp-ring-stat">
+                                <span className="hd-rp-ring-stat-val">{logs.length}</span>
+                                <span className="hd-rp-ring-stat-lbl">Total</span>
+                            </div>
                         </div>
                     </div>
 
-                    {/* Calendar Grid */}
-                    <div className="grid grid-cols-7 gap-2 md:gap-3">
-                        {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => (
-                            <div key={day} className="text-center text-white/40 text-xs md:text-sm font-semibold mb-2">
-                                {day}
+                    {/* ── Habit details ── */}
+                    <div className="hd-rp-card">
+                        <div className="hd-rp-card-header">
+                            <Target className="w-4 h-4" style={{ color: '#16a34a' }} />
+                            <span className="hd-rp-card-title">Details</span>
+                        </div>
+                        {[
+                            { label: 'Goal', value: habit.goalType === 'daily' ? 'Daily' : 'Weekly' },
+                            { label: 'Difficulty', value: `${diff.label} · ${diff.stars}` },
+                            { label: 'XP earned', value: `${habit.xpPerCompletion * habit.totalCompletions} XP` },
+                            { label: 'Started', value: format(parseISO(habit.createdAt), 'MMM d, yyyy') },
+                            ...(habit.reminderEnabled && habit.reminderTime ? [{ label: 'Reminder', value: habit.reminderTime }] : []),
+                        ].map(({ label, value }) => (
+                            <div key={label} className="hd-rp-detail-row">
+                                <span className="hd-rp-detail-label">{label}</span>
+                                <span className="hd-rp-detail-value">{value}</span>
                             </div>
                         ))}
-
-                        {/* Empty cells for days before month starts */}
-                        {Array.from({ length: monthStart.getDay() }).map((_, i) => (
-                            <div key={`empty-${i}`} />
-                        ))}
-
-                        {/* Calendar days */}
-                        {daysInMonth.map(day => {
-                            const dateStr = format(day, 'yyyy-MM-dd');
-                            const log = logs.find(l => format(parseISO(l.date), 'yyyy-MM-dd') === dateStr);
-                            const isCompleted = log?.completed;
-                            const isMissed = log && !log.completed;
-                            const isTodayDate = isToday(day);
-                            const isFutureDate = isFuture(day);
-
-                            let className = 'calendar-day ';
-                            if (isCompleted) className += 'calendar-day-completed';
-                            else if (isMissed) className += 'calendar-day-missed';
-                            else if (isTodayDate) className += 'calendar-day-today';
-                            else if (isFutureDate) className += 'calendar-day-future';
-                            else className += 'bg-white/5 hover:bg-white/10 cursor-pointer';
-
-                            const hasNote = log?.note && log.note.trim().length > 0;
-
-                            return (
-                                <button
-                                    key={dateStr}
-                                    onClick={() => handleToggleDay(day)}
-                                    disabled={isFutureDate}
-                                    className={className}
-                                    title={hasNote ? `${dateStr}\n📝 ${log.note}` : dateStr}
-                                >
-                                    <div className="relative">
-                                        {format(day, 'd')}
-                                        {hasNote && (
-                                            <span className="absolute -top-1 -right-1 text-xs">📝</span>
-                                        )}
-                                    </div>
-                                </button>
-                            );
-                        })}
                     </div>
 
-                    {/* Legend */}
-                    <div className="flex flex-wrap gap-4 mt-6 pt-6 border-t border-white/10">
-                        <div className="flex items-center gap-2">
-                            <div className="w-4 h-4 rounded bg-gradient-to-br from-green-400 to-emerald-500"></div>
-                            <span className="text-sm text-white/60">Completed</span>
+                    {/* ── Quick Export (id for sidebar nav scroll) ── */}
+                    <div className="hd-rp-card" id="export">
+                        <div className="hd-rp-card-header">
+                            <Download className="w-4 h-4" style={{ color: '#16a34a' }} />
+                            <span className="hd-rp-card-title">Quick Export</span>
                         </div>
-                        <div className="flex items-center gap-2">
-                            <div className="w-4 h-4 rounded bg-red-500/20 border border-red-500/30"></div>
-                            <span className="text-sm text-white/60">Missed</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                            <div className="w-4 h-4 rounded bg-purple-500/30 border-2 border-purple-400"></div>
-                            <span className="text-sm text-white/60">Today</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                            <span className="text-sm">📝</span>
-                            <span className="text-sm text-white/60">Has Note</span>
+                        {exportMessage && (
+                            <div className="hd-export-toast" role="status" style={{ margin: '0 0 0.5rem', fontSize: '0.75rem' }}>
+                                {exportMessage}
+                            </div>
+                        )}
+                        <div className="flex flex-col gap-2">
+                            <button className="hd-rp-action-btn" onClick={() => { generatePDFReport(habit!, logs, user?.username || 'User'); showExport('✅ PDF downloaded!'); }} aria-label="Download PDF">
+                                <FileText className="w-4 h-4" style={{ color: '#dc2626' }} />
+                                <span>PDF Report</span>
+                            </button>
+                            <button className="hd-rp-action-btn" onClick={() => { generateCSVExport(habit!, logs); showExport('✅ CSV downloaded!'); }} aria-label="Download CSV">
+                                <Download className="w-4 h-4" style={{ color: '#16a34a' }} />
+                                <span>CSV History</span>
+                            </button>
+                            <button className="hd-rp-action-btn" onClick={async () => { const t = generateShareableReport(habit!, logs, user?.username || 'User'); const ok = await copyToClipboard(t); showExport(ok ? '✅ Copied!' : '❌ Failed'); }} aria-label="Share report">
+                                <Share2 className="w-4 h-4" style={{ color: '#0ea5e9' }} />
+                                <span>Share Report</span>
+                            </button>
                         </div>
                     </div>
-                </div>
-            </div>
 
-            {/* Progress Chart */}
-            {chartData.length > 0 && (
-                <div className="max-w-6xl mx-auto">
-                    <div className="glass-card p-6 md:p-8">
-                        <h2 className="text-2xl font-bold mb-6 flex items-center gap-2">
-                            <TrendingUp className="w-6 h-6" />
-                            30-Day Progress
-                        </h2>
-                        <ResponsiveContainer width="100%" height={300}>
-                            <LineChart data={chartData}>
-                                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
-                                <XAxis
-                                    dataKey="date"
-                                    stroke="rgba(255,255,255,0.5)"
-                                    style={{ fontSize: '12px' }}
-                                />
-                                <YAxis
-                                    stroke="rgba(255,255,255,0.5)"
-                                    style={{ fontSize: '12px' }}
-                                />
-                                <Tooltip
-                                    contentStyle={{
-                                        backgroundColor: 'rgba(0,0,0,0.8)',
-                                        border: '1px solid rgba(255,255,255,0.2)',
-                                        borderRadius: '8px'
-                                    }}
-                                />
-                                <Line
-                                    type="monotone"
-                                    dataKey="completed"
-                                    stroke="#a855f7"
-                                    strokeWidth={3}
-                                    dot={{ fill: '#a855f7', r: 4 }}
-                                />
-                            </LineChart>
-                        </ResponsiveContainer>
+
+                    {/* ── Insights ── */}
+                    <div className="hd-rp-insights">
+                        <div className="hd-rp-card-header" style={{ marginBottom: '0.625rem' }}>
+                            <Activity className="w-4 h-4" style={{ color: '#16a34a' }} />
+                            <span className="hd-rp-card-title">Insights</span>
+                        </div>
+                        {completionRate >= 80 && <p className="hd-insight-item hd-insight-good">🔥 Excellent consistency! You're in the top tier.</p>}
+                        {completionRate >= 50 && completionRate < 80 && <p className="hd-insight-item hd-insight-mid">📈 Good progress. Aim for 5 more completions this week.</p>}
+                        {completionRate < 50 && logs.length > 0 && <p className="hd-insight-item hd-insight-low">💡 Try scheduling a daily reminder to boost consistency.</p>}
+                        {habit.currentStreak >= 7 && <p className="hd-insight-item hd-insight-good">⚡ {habit.currentStreak}-day streak! You're unstoppable.</p>}
+                        {habit.currentStreak === 0 && <p className="hd-insight-item hd-insight-low">🎯 Start a new streak today — it all begins with one day.</p>}
+                        {logs.length === 0 && <p className="hd-insight-item hd-insight-mid">📋 No data yet. Log your first completion to see insights.</p>}
                     </div>
-                </div>
-            )}
 
-            {/* Enhanced Note Modal */}
+                </aside>
+
+            </div>{/* /hd-content-grid */}
+
+            {/* ══ Note / Log Modal ══ */}
             {showNoteModal && selectedDate && (
-                <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-                    <div className="glass-card p-6 md:p-8 w-full max-w-md">
-                        <h3 className="text-xl font-bold mb-2">
-                            {format(selectedDate, 'MMMM dd, yyyy')}
-                        </h3>
-                        <p className="text-white/60 text-sm mb-6">
-                            Mark this day and optionally add a note
-                        </p>
+                <div
+                    className="hd-modal-overlay"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="modal-title"
+                    onClick={(e) => e.target === e.currentTarget && setShowNoteModal(false)}
+                >
+                    <div className="hd-modal">
+                        <div className="hd-modal-header">
+                            <div>
+                                <h3 id="modal-title" className="hd-modal-title">
+                                    {format(selectedDate, 'MMMM d, yyyy')}
+                                </h3>
+                                <p className="hd-modal-sub">Mark this day and optionally add a note</p>
+                            </div>
+                            <button
+                                onClick={() => { setShowNoteModal(false); setNoteText(''); }}
+                                className="hd-icon-btn"
+                                aria-label="Close"
+                            >
+                                <X className="w-4 h-4" />
+                            </button>
+                        </div>
 
-                        {/* Status Selection */}
-                        <div className="mb-6">
-                            <label className="block text-sm font-medium text-white/80 mb-3">
-                                Did you complete this habit? *
-                            </label>
-                            <div className="grid grid-cols-2 gap-3">
+                        {/* Status selection */}
+                        <div className="hd-modal-status">
+                            <label className="hd-modal-label">Did you complete this habit?</label>
+                            <div className="hd-modal-status-row">
                                 <button
-                                    type="button"
                                     onClick={() => handleSaveNote(true)}
-                                    className="p-4 rounded-xl bg-green-500/20 border-2 border-green-500/50 hover:bg-green-500/30 transition-all group"
+                                    className="hd-modal-status-btn hd-modal-done"
+                                    aria-label="Mark as completed"
                                 >
-                                    <div className="flex flex-col items-center gap-2">
-                                        <div className="w-12 h-12 rounded-full bg-green-500/30 flex items-center justify-center group-hover:scale-110 transition-transform">
-                                            <Check className="w-7 h-7 text-green-300" />
-                                        </div>
-                                        <span className="font-semibold text-green-300">Completed</span>
-                                        <span className="text-xs text-white/60">I did it! ✓</span>
-                                    </div>
+                                    <Check className="w-5 h-5" aria-hidden="true" />
+                                    <span>Completed</span>
                                 </button>
-
                                 <button
-                                    type="button"
                                     onClick={() => handleSaveNote(false)}
-                                    className="p-4 rounded-xl bg-red-500/20 border-2 border-red-500/50 hover:bg-red-500/30 transition-all group"
+                                    className="hd-modal-status-btn hd-modal-missed"
+                                    aria-label="Mark as missed"
                                 >
-                                    <div className="flex flex-col items-center gap-2">
-                                        <div className="w-12 h-12 rounded-full bg-red-500/30 flex items-center justify-center group-hover:scale-110 transition-transform">
-                                            <X className="w-7 h-7 text-red-300" />
-                                        </div>
-                                        <span className="font-semibold text-red-300">Missed</span>
-                                        <span className="text-xs text-white/60">Couldn't do it</span>
-                                    </div>
+                                    <X className="w-5 h-5" aria-hidden="true" />
+                                    <span>Missed</span>
                                 </button>
                             </div>
                         </div>
 
-                        {/* Optional Note */}
-                        <div className="mb-6">
-                            <label className="block text-sm font-medium text-white/80 mb-2">
-                                Add a note (optional)
+                        {/* Note field */}
+                        <div className="hd-modal-note">
+                            <label className="hd-modal-label" htmlFor="habit-note">
+                                Note <span style={{ color: 'var(--hd-text-muted)' }}>(optional)</span>
                             </label>
                             <textarea
+                                id="habit-note"
                                 value={noteText}
-                                onChange={(e) => setNoteText(e.target.value)}
-                                className="input-field resize-none"
+                                onChange={e => setNoteText(e.target.value)}
+                                className="hd-modal-textarea"
                                 rows={3}
-                                placeholder="e.g., 'Ate salad today!' or 'Missed because of exam'"
+                                placeholder="e.g. 'Ran 5km today!' or 'Missed due to travel'"
                             />
-                            <p className="text-xs text-white/40 mt-2">
-                                💡 Tip: Add reflections to track your progress better
-                            </p>
                         </div>
 
-                        {/* Cancel Button */}
                         <button
-                            onClick={() => {
-                                setShowNoteModal(false);
-                                setNoteText('');
-                            }}
-                            className="btn-secondary w-full"
+                            onClick={() => { setShowNoteModal(false); setNoteText(''); }}
+                            className="hd-modal-cancel"
                         >
                             Cancel
                         </button>
