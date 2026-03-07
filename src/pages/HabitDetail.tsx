@@ -184,6 +184,45 @@ export default function HabitDetail() {
                     <StatCard icon={<CheckCircle className="w-4 h-4" />} label="Total Completions" value={habit.totalCompletions} sub="All time" accent="#0ea5e9" />
                 </div>
 
+                {/* Quick Export */}
+                <div className="hd-sidebar-export-card">
+                    <div className="hd-sidebar-export-header">
+                        <Download className="w-4 h-4" style={{ color: '#16a34a' }} />
+                        <span className="hd-sidebar-export-title">Quick Export</span>
+                    </div>
+                    {exportMessage && (
+                        <div className="hd-export-toast" role="status" style={{ marginBottom: '0.5rem', fontSize: '0.75rem' }}>
+                            {exportMessage}
+                        </div>
+                    )}
+                    <div className="flex flex-col gap-2">
+                        <button
+                            className="hd-rp-action-btn"
+                            onClick={() => { generatePDFReport(habit!, logs, user?.username || 'User'); showExport('✅ PDF downloaded!'); }}
+                            aria-label="Download PDF"
+                        >
+                            <FileText className="w-4 h-4" style={{ color: '#dc2626' }} />
+                            <span>PDF Report</span>
+                        </button>
+                        <button
+                            className="hd-rp-action-btn"
+                            onClick={() => { generateCSVExport(habit!, logs); showExport('✅ CSV downloaded!'); }}
+                            aria-label="Download CSV"
+                        >
+                            <Download className="w-4 h-4" style={{ color: '#16a34a' }} />
+                            <span>CSV History</span>
+                        </button>
+                        <button
+                            className="hd-rp-action-btn"
+                            onClick={async () => { const t = generateShareableReport(habit!, logs, user?.username || 'User'); const ok = await copyToClipboard(t); showExport(ok ? '✅ Copied!' : '❌ Failed'); }}
+                            aria-label="Share report"
+                        >
+                            <Share2 className="w-4 h-4" style={{ color: '#0ea5e9' }} />
+                            <span>Share Report</span>
+                        </button>
+                    </div>
+                </div>
+
                 {/* Quick stats */}
                 <div className="hd-sidebar-stats">
                     <div className="hd-sidebar-stat">
@@ -236,13 +275,13 @@ export default function HabitDetail() {
                             <p className="hd-page-sub">{habit.description}</p>
                         </div>
 
-                        <div className="flex items-center gap-3 flex-shrink-0">
+                        <div className="flex items-center gap-2 flex-shrink-0">
                             {/* Difficulty pill */}
                             <span
                                 className="hd-diff-pill"
                                 style={{ background: diff.bg, color: diff.color, borderColor: diff.border }}
                             >
-                                {diff.stars} {diff.label} · {habit.xpPerCompletion} XP
+                                {diff.stars} {diff.label}
                             </span>
                             {/* Goal type */}
                             <span className="hd-goal-pill">
@@ -392,20 +431,20 @@ export default function HabitDetail() {
                             {chartData.length > 0 ? (
                                 <SectionCard
                                     title="30-Day Trend"
-                                    icon={<TrendingUp className="w-4 h-4" style={{ color: '#16a34a' }} />}
-                                    topRight={<span className="hd-section-badge">{chartData.length} data points</span>}
+                                    icon={<TrendingUp className="w-3.5 h-3.5" style={{ color: '#16a34a' }} />}
+                                    topRight={<span className="hd-section-badge">{chartData.length} pts</span>}
                                 >
-                                    <div id="trend" className="hd-chart-wrap">
-                                        <ResponsiveContainer width="100%" height={200}>
-                                            <LineChart data={chartData} margin={{ top: 4, right: 8, left: -24, bottom: 0 }}>
+                                    <div id="trend" className="hd-chart-wrap" style={{ display: 'flex', flexDirection: 'column' }}>
+                                        <ResponsiveContainer width="100%" height="100%" minHeight={100}>
+                                            <LineChart data={chartData} margin={{ top: 4, right: 8, left: -28, bottom: 0 }}>
                                                 <CartesianGrid strokeDasharray="3 3" stroke="var(--hd-border)" />
-                                                <XAxis dataKey="date" stroke="var(--hd-text-muted)" tick={{ fontSize: 11 }} tickLine={false} />
-                                                <YAxis stroke="var(--hd-text-muted)" tick={{ fontSize: 11 }} tickLine={false} ticks={[0, 1]} tickFormatter={v => v === 1 ? '✓' : '✕'} />
+                                                <XAxis dataKey="date" stroke="var(--hd-text-muted)" tick={{ fontSize: 10 }} tickLine={false} />
+                                                <YAxis stroke="var(--hd-text-muted)" tick={{ fontSize: 10 }} tickLine={false} ticks={[0, 1]} tickFormatter={v => v === 1 ? '✓' : '✕'} />
                                                 <Tooltip
-                                                    contentStyle={{ background: 'var(--hd-surface)', border: '1px solid var(--hd-border)', borderRadius: '8px', fontSize: '12px', color: 'var(--hd-text)' }}
+                                                    contentStyle={{ background: 'var(--hd-surface)', border: '1px solid var(--hd-border)', borderRadius: '8px', fontSize: '11px', color: 'var(--hd-text)' }}
                                                     formatter={(v: any) => [v === 1 ? 'Completed ✓' : 'Missed ✕', '']}
                                                 />
-                                                <Line type="monotone" dataKey="completed" stroke="#16a34a" strokeWidth={2} dot={{ fill: '#16a34a', r: 3, strokeWidth: 0 }} activeDot={{ r: 5, strokeWidth: 0 }} />
+                                                <Line type="monotone" dataKey="completed" stroke="#16a34a" strokeWidth={2} dot={{ fill: '#16a34a', r: 2.5, strokeWidth: 0 }} activeDot={{ r: 4, strokeWidth: 0 }} />
                                             </LineChart>
                                         </ResponsiveContainer>
                                     </div>
@@ -510,34 +549,6 @@ export default function HabitDetail() {
                             </div>
                         ))}
                     </div>
-
-                    {/* ── Quick Export (id for sidebar nav scroll) ── */}
-                    <div className="hd-rp-card" id="export">
-                        <div className="hd-rp-card-header">
-                            <Download className="w-4 h-4" style={{ color: '#16a34a' }} />
-                            <span className="hd-rp-card-title">Quick Export</span>
-                        </div>
-                        {exportMessage && (
-                            <div className="hd-export-toast" role="status" style={{ margin: '0 0 0.5rem', fontSize: '0.75rem' }}>
-                                {exportMessage}
-                            </div>
-                        )}
-                        <div className="flex flex-col gap-2">
-                            <button className="hd-rp-action-btn" onClick={() => { generatePDFReport(habit!, logs, user?.username || 'User'); showExport('✅ PDF downloaded!'); }} aria-label="Download PDF">
-                                <FileText className="w-4 h-4" style={{ color: '#dc2626' }} />
-                                <span>PDF Report</span>
-                            </button>
-                            <button className="hd-rp-action-btn" onClick={() => { generateCSVExport(habit!, logs); showExport('✅ CSV downloaded!'); }} aria-label="Download CSV">
-                                <Download className="w-4 h-4" style={{ color: '#16a34a' }} />
-                                <span>CSV History</span>
-                            </button>
-                            <button className="hd-rp-action-btn" onClick={async () => { const t = generateShareableReport(habit!, logs, user?.username || 'User'); const ok = await copyToClipboard(t); showExport(ok ? '✅ Copied!' : '❌ Failed'); }} aria-label="Share report">
-                                <Share2 className="w-4 h-4" style={{ color: '#0ea5e9' }} />
-                                <span>Share Report</span>
-                            </button>
-                        </div>
-                    </div>
-
 
                     {/* ── Insights ── */}
                     <div className="hd-rp-insights">

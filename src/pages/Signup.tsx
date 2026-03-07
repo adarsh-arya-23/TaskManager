@@ -72,26 +72,9 @@ export default function Signup() {
                 {/* ══ LEFT — Brand panel ══ */}
                 <div className="auth-panel-brand" aria-hidden="true">
 
-                    {/* Soft glow blobs */}
-                    <div
-                        className="pointer-events-none absolute -top-16 -right-16 w-60 h-60 rounded-full opacity-25 blur-3xl"
-                        style={{ background: 'radial-gradient(circle, #86efac, transparent)' }}
-                    />
-                    <div
-                        className="pointer-events-none absolute bottom-8 -left-12 w-44 h-44 rounded-full opacity-20 blur-3xl"
-                        style={{ background: 'radial-gradient(circle, #4ade80, transparent)' }}
-                    />
-
-                    {/* Illustration */}
-                    <div className="w-full max-w-[196px] relative z-10">
-                        <dotlottie-player
-                            src="/Login.json"
-                            background="transparent"
-                            speed="1"
-                            style={{ width: '100%', height: 'auto' }}
-                            loop
-                            autoplay
-                        />
+                    {/* Clean static brand mark */}
+                    <div className="w-20 h-20 rounded-3xl flex items-center justify-center relative z-10" style={{ background: 'linear-gradient(135deg, #16a34a, #15803d)', boxShadow: '0 12px 40px rgba(22,163,74,0.35)' }}>
+                        <Star className="w-10 h-10 text-white" fill="white" />
                     </div>
 
                     {/* Copy */}

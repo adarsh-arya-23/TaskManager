@@ -1,6 +1,7 @@
-import { useMemo } from 'react';
+import { useMemo, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { useTheme } from '../contexts/ThemeContext';
 import {
     ArrowLeft, Trophy, Lock, Award, Star, Zap,
     Target, Flame, Shield, Crown, Sparkles, CheckCircle2, TrendingUp
@@ -18,372 +19,213 @@ interface AchievementDef {
     description: string;
     icon: string;
     requirement: string;
-    color: string;          // Tailwind gradient classes (from-X to-Y)
-    glowColor: string;      // box-shadow colour
+    /** Tailwind gradient classes for the icon background */
+    color: string;
+    /** CSS hex / rgba used only for the top border accent and glow */
+    borderTopColor: string;
+    glowColor: string;
     xp: number;
     rarity: Rarity;
     category: string;
-    progress?: number;      // 0-100 when partially complete
+    progress?: number;   // 0-100
 }
 
 /* ─────────────────────────────────────────────────────────────
    Achievement catalogue
 ───────────────────────────────────────────────────────────────*/
 const ALL_ACHIEVEMENTS: AchievementDef[] = [
-    {
-        id: 'first-step',
-        name: 'First Step',
-        description: 'Completed your very first habit log.',
-        icon: '🌱',
-        requirement: 'Log 1 habit completion',
-        color: 'from-emerald-400 to-green-500',
-        glowColor: 'rgba(52,211,153,0.4)',
-        xp: 10,
-        rarity: 'common',
-        category: 'Getting Started',
-    },
-    {
-        id: 'perfect-week',
-        name: 'Perfect Week',
-        description: 'Completed habits every day for 7 days.',
-        icon: '⭐',
-        requirement: 'Complete 7 days total',
-        color: 'from-yellow-400 to-orange-500',
-        glowColor: 'rgba(251,191,36,0.4)',
-        xp: 50,
-        rarity: 'common',
-        category: 'Consistency',
-    },
-    {
-        id: '7-day-streak',
-        name: '7-Day Warrior',
-        description: 'Maintained a 7-day streak — momentum is building!',
-        icon: '🔥',
-        requirement: 'Maintain a 7-day streak',
-        color: 'from-orange-400 to-red-500',
-        glowColor: 'rgba(249,115,22,0.4)',
-        xp: 100,
-        rarity: 'rare',
-        category: 'Streaks',
-    },
-    {
-        id: 'comeback-hero',
-        name: 'Comeback Hero',
-        description: 'Returned strong after missing 3+ days.',
-        icon: '💪',
-        requirement: '3+ day streak after missing 3+ days',
-        color: 'from-green-400 to-emerald-500',
-        glowColor: 'rgba(52,211,153,0.4)',
-        xp: 75,
-        rarity: 'rare',
-        category: 'Resilience',
-    },
-    {
-        id: '30-day-streak',
-        name: 'Monthly Master',
-        description: '30 consecutive days — you are unstoppable.',
-        icon: '🏆',
-        requirement: 'Maintain a 30-day streak',
-        color: 'from-purple-400 to-pink-500',
-        glowColor: 'rgba(168,85,247,0.4)',
-        xp: 300,
-        rarity: 'epic',
-        category: 'Streaks',
-        progress: 35,
-    },
-    {
-        id: 'habit-builder',
-        name: 'Habit Builder',
-        description: 'Created 5 different habits to track.',
-        icon: '🎯',
-        requirement: 'Create 5 habits',
-        color: 'from-indigo-400 to-purple-500',
-        glowColor: 'rgba(99,102,241,0.4)',
-        xp: 80,
-        rarity: 'common',
-        category: 'Exploration',
-    },
-    {
-        id: '100-day-streak',
-        name: 'Century Champion',
-        description: '100 days of unwavering consistency.',
-        icon: '💯',
-        requirement: 'Maintain a 100-day streak',
-        color: 'from-blue-400 to-cyan-500',
-        glowColor: 'rgba(59,130,246,0.4)',
-        xp: 1000,
-        rarity: 'legendary',
-        category: 'Streaks',
-        progress: 12,
-    },
-    {
-        id: 'habit-master',
-        name: 'Habit Master',
-        description: 'Running 10 different habits simultaneously.',
-        icon: '🧠',
-        requirement: 'Create 10 habits',
-        color: 'from-rose-400 to-pink-500',
-        glowColor: 'rgba(244,63,94,0.4)',
-        xp: 200,
-        rarity: 'epic',
-        category: 'Exploration',
-        progress: 60,
-    },
-    {
-        id: 'xp-grinder',
-        name: 'XP Grinder',
-        description: 'Accumulated over 500 total XP.',
-        icon: '⚡',
-        requirement: 'Earn 500 XP total',
-        color: 'from-amber-400 to-yellow-500',
-        glowColor: 'rgba(245,158,11,0.4)',
-        xp: 150,
-        rarity: 'rare',
-        category: 'XP',
-        progress: 70,
-    },
-    {
-        id: 'perfectionist',
-        name: 'Perfectionist',
-        description: '100% completion rate over 30 days.',
-        icon: '🎖️',
-        requirement: '100% completion for 30 consecutive days',
-        color: 'from-cyan-400 to-teal-500',
-        glowColor: 'rgba(6,182,212,0.4)',
-        xp: 500,
-        rarity: 'legendary',
-        category: 'Consistency',
-        progress: 0,
-    },
-    {
-        id: 'early-bird',
-        name: 'Early Bird',
-        description: 'Completed 10 habits before 8 AM.',
-        icon: '🌅',
-        requirement: 'Complete 10 habits before 8 AM',
-        color: 'from-orange-300 to-yellow-400',
-        glowColor: 'rgba(253,186,116,0.45)',
-        xp: 60,
-        rarity: 'common',
-        category: 'Lifestyle',
-    },
-    {
-        id: 'night-owl',
-        name: 'Night Owl',
-        description: 'Completed 10 habits after 10 PM.',
-        icon: '🦉',
-        requirement: 'Complete 10 habits after 10 PM',
-        color: 'from-violet-500 to-indigo-600',
-        glowColor: 'rgba(139,92,246,0.4)',
-        xp: 60,
-        rarity: 'common',
-        category: 'Lifestyle',
-    },
+    { id: 'first-step', name: 'First Step', description: 'Completed your very first habit log.', icon: '🌱', requirement: 'Log 1 habit completion', color: 'from-emerald-400 to-green-500', borderTopColor: '#34d399', glowColor: 'rgba(52,211,153,0.22)', xp: 10, rarity: 'common', category: 'Getting Started' },
+    { id: 'perfect-week', name: 'Perfect Week', description: 'Completed habits every day for 7 days.', icon: '⭐', requirement: 'Complete 7 days total', color: 'from-yellow-400 to-orange-500', borderTopColor: '#fbbf24', glowColor: 'rgba(251,191,36,0.22)', xp: 50, rarity: 'common', category: 'Consistency' },
+    { id: '7-day-streak', name: '7-Day Warrior', description: 'Maintained a 7-day streak — momentum is building!', icon: '🔥', requirement: 'Maintain a 7-day streak', color: 'from-orange-400 to-red-500', borderTopColor: '#f97316', glowColor: 'rgba(249,115,22,0.22)', xp: 100, rarity: 'rare', category: 'Streaks' },
+    { id: 'comeback-hero', name: 'Comeback Hero', description: 'Returned strong after missing 3+ days.', icon: '💪', requirement: '3+ day streak after missing 3+ days', color: 'from-green-400 to-emerald-500', borderTopColor: '#10b981', glowColor: 'rgba(52,211,153,0.22)', xp: 75, rarity: 'rare', category: 'Resilience' },
+    { id: '30-day-streak', name: 'Monthly Master', description: '30 consecutive days — you are unstoppable.', icon: '🏆', requirement: 'Maintain a 30-day streak', color: 'from-purple-400 to-pink-500', borderTopColor: '#a855f7', glowColor: 'rgba(168,85,247,0.22)', xp: 300, rarity: 'epic', category: 'Streaks', progress: 35 },
+    { id: 'habit-builder', name: 'Habit Builder', description: 'Created 5 different habits to track.', icon: '🎯', requirement: 'Create 5 habits', color: 'from-indigo-400 to-purple-500', borderTopColor: '#6366f1', glowColor: 'rgba(99,102,241,0.22)', xp: 80, rarity: 'common', category: 'Exploration' },
+    { id: '100-day-streak', name: 'Century Champion', description: '100 days of unwavering consistency.', icon: '💯', requirement: 'Maintain a 100-day streak', color: 'from-blue-400 to-cyan-500', borderTopColor: '#3b82f6', glowColor: 'rgba(59,130,246,0.22)', xp: 1000, rarity: 'legendary', category: 'Streaks', progress: 12 },
+    { id: 'habit-master', name: 'Habit Master', description: 'Running 10 different habits simultaneously.', icon: '🧠', requirement: 'Create 10 habits', color: 'from-rose-400 to-pink-500', borderTopColor: '#f43f5e', glowColor: 'rgba(244,63,94,0.22)', xp: 200, rarity: 'epic', category: 'Exploration', progress: 60 },
+    { id: 'xp-grinder', name: 'XP Grinder', description: 'Accumulated over 500 total XP.', icon: '⚡', requirement: 'Earn 500 XP total', color: 'from-amber-400 to-yellow-500', borderTopColor: '#f59e0b', glowColor: 'rgba(245,158,11,0.22)', xp: 150, rarity: 'rare', category: 'XP', progress: 70 },
+    { id: 'perfectionist', name: 'Perfectionist', description: '100% completion rate over 30 days.', icon: '🎖️', requirement: '100% completion for 30 consecutive days', color: 'from-cyan-400 to-teal-500', borderTopColor: '#06b6d4', glowColor: 'rgba(6,182,212,0.22)', xp: 500, rarity: 'legendary', category: 'Consistency', progress: 0 },
+    { id: 'early-bird', name: 'Early Bird', description: 'Completed 10 habits before 8 AM.', icon: '🌅', requirement: 'Complete 10 habits before 8 AM', color: 'from-orange-300 to-yellow-400', borderTopColor: '#fdba74', glowColor: 'rgba(253,186,116,0.22)', xp: 60, rarity: 'common', category: 'Lifestyle' },
+    { id: 'night-owl', name: 'Night Owl', description: 'Completed 10 habits after 10 PM.', icon: '🦉', requirement: 'Complete 10 habits after 10 PM', color: 'from-violet-500 to-indigo-600', borderTopColor: '#8b5cf6', glowColor: 'rgba(139,92,246,0.22)', xp: 60, rarity: 'common', category: 'Lifestyle' },
 ];
 
 /* ─────────────────────────────────────────────────────────────
-   Rarity config
+   Rarity pill — uses only CSS variable classes (ach-pill--)
 ───────────────────────────────────────────────────────────────*/
-const RARITY_CONFIG: Record<Rarity, {
-    label: string;
-    textClass: string;
-    bgClass: string;
-    borderClass: string;
-    icon: React.ReactNode;
-}> = {
-    common: {
-        label: 'Common',
-        textClass: 'text-gray-500',
-        bgClass: 'bg-gray-100',
-        borderClass: 'border-gray-200',
-        icon: <Shield className="w-2.5 h-2.5" />,
-    },
-    rare: {
-        label: 'Rare',
-        textClass: 'text-blue-600',
-        bgClass: 'bg-blue-50',
-        borderClass: 'border-blue-200',
-        icon: <Star className="w-2.5 h-2.5" />,
-    },
-    epic: {
-        label: 'Epic',
-        textClass: 'text-purple-600',
-        bgClass: 'bg-purple-50',
-        borderClass: 'border-purple-200',
-        icon: <Zap className="w-2.5 h-2.5" />,
-    },
-    legendary: {
-        label: 'Legendary',
-        textClass: 'text-amber-600',
-        bgClass: 'bg-amber-50',
-        borderClass: 'border-amber-200',
-        icon: <Crown className="w-2.5 h-2.5" />,
-    },
+const RARITY_ICON: Record<Rarity, React.ReactNode> = {
+    common: <Shield className="w-2.5 h-2.5" />,
+    rare: <Star className="w-2.5 h-2.5" />,
+    epic: <Zap className="w-2.5 h-2.5" />,
+    legendary: <Crown className="w-2.5 h-2.5" />,
 };
+const RARITY_LABEL: Record<Rarity, string> = { common: 'Common', rare: 'Rare', epic: 'Epic', legendary: 'Legendary' };
 
-/* ─────────────────────────────────────────────────────────────
-   Sub-components
-───────────────────────────────────────────────────────────────*/
-
-/** Rarity pill badge */
-function RarityBadge({ rarity }: { rarity: Rarity }) {
-    const cfg = RARITY_CONFIG[rarity];
+function RarityPill({ rarity }: { rarity: Rarity }) {
     return (
-        <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${cfg.bgClass} ${cfg.textClass} ${cfg.borderClass}`}>
-            {cfg.icon}
-            {cfg.label}
+        <span className={`ach-pill ach-pill--${rarity}`}>
+            {RARITY_ICON[rarity]}
+            {RARITY_LABEL[rarity]}
         </span>
     );
 }
 
-/** Circular SVG progress ring */
-function ProgressRing({ pct, size = 88, stroke = 7, color = '#10b981' }: {
-    pct: number; size?: number; stroke?: number; color?: string;
-}) {
+/* ─────────────────────────────────────────────────────────────
+   SVG Progress Ring
+   Track colour uses CSS variable via stroke attribute aliased
+   through a class — ring-track colour is theme-aware via :root
+───────────────────────────────────────────────────────────────*/
+function ProgressRing({ pct, size = 72, stroke = 6 }: { pct: number; size?: number; stroke?: number }) {
     const r = (size - stroke) / 2;
     const circ = 2 * Math.PI * r;
     const offset = circ - (pct / 100) * circ;
     return (
-        <svg width={size} height={size} className="-rotate-90">
-            <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#e5e7eb" strokeWidth={stroke} />
-            <circle
-                cx={size / 2} cy={size / 2} r={r} fill="none"
-                stroke={color} strokeWidth={stroke}
+        <svg width={size} height={size} style={{ transform: 'rotate(-90deg)' }}>
+            {/* track */}
+            <circle cx={size / 2} cy={size / 2} r={r} fill="none"
+                stroke="var(--ach-ring-track)" strokeWidth={stroke} />
+            {/* fill */}
+            <circle cx={size / 2} cy={size / 2} r={r} fill="none"
+                stroke="var(--color-primary)" strokeWidth={stroke}
                 strokeDasharray={circ} strokeDashoffset={offset}
                 strokeLinecap="round"
-                style={{ transition: 'stroke-dashoffset 0.8s cubic-bezier(0.4,0,0.2,1)' }}
+                style={{
+                    transition: 'stroke-dashoffset 0.8s cubic-bezier(0.4,0,0.2,1)',
+                    filter: 'drop-shadow(0 0 4px var(--ach-progress-glow))',
+                }}
             />
         </svg>
     );
 }
 
-/** Unlocked achievement card */
-function UnlockedCard({ ach, earnedAt }: { ach: AchievementDef; earnedAt?: string }) {
-    const isLegendary = ach.rarity === 'legendary';
-    const isEpic = ach.rarity === 'epic';
-
-
+/* ─────────────────────────────────────────────────────────────
+   Stat mini-card — topbar
+───────────────────────────────────────────────────────────────*/
+function StatMiniCard({ icon, label, value, accentColor }: {
+    icon: React.ReactNode; label: string; value: string | number; accentColor: string;
+}) {
     return (
-        <div
-            className="group relative bg-white rounded-2xl border border-gray-200 overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
-            style={{
-                boxShadow: `0 2px 8px ${ach.glowColor}`,
-            }}
-            onMouseEnter={e => {
-                (e.currentTarget as HTMLDivElement).style.boxShadow = `0 8px 32px ${ach.glowColor}`;
-            }}
-            onMouseLeave={e => {
-                (e.currentTarget as HTMLDivElement).style.boxShadow = `0 2px 8px ${ach.glowColor}`;
-            }}
-        >
-            {/* Gradient header strip */}
-            <div className={`h-1.5 w-full bg-gradient-to-r ${ach.color}`} />
-
-            {/* Legendary shimmer overlay */}
-            {isLegendary && (
-                <div className="absolute inset-0 pointer-events-none overflow-hidden rounded-2xl">
-                    <div className="absolute -inset-full top-0 h-full w-1/3 bg-gradient-to-r from-transparent via-white/20 to-transparent skew-x-12 animate-shimmer-slow" />
-                </div>
-            )}
-
-            <div className="p-5">
-                {/* Top row: icon + rarity + XP */}
-                <div className="flex items-start justify-between mb-3">
-                    <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${ach.color} flex items-center justify-center shadow-sm text-xl`}>
-                        {ach.icon}
-                    </div>
-                    <div className="flex flex-col items-end gap-1.5">
-                        <RarityBadge rarity={ach.rarity} />
-                        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-600 bg-amber-50 border border-amber-200 rounded-full px-2 py-0.5">
-                            <Sparkles className="w-2.5 h-2.5" />
-                            +{ach.xp} XP
-                        </span>
-                    </div>
-                </div>
-
-                {/* Title + description */}
-                <h3 className={`text-sm font-bold text-gray-900 mb-1 ${isLegendary || isEpic ? 'bg-gradient-to-r ' + ach.color + ' bg-clip-text text-transparent' : ''}`}>
-                    {ach.name}
-                </h3>
-                <p className="text-xs text-gray-500 leading-relaxed mb-3">{ach.description}</p>
-
-                {/* Footer: earned date + check */}
-                <div className="flex items-center justify-between pt-3 border-t border-gray-100">
-                    <span className="text-[11px] text-gray-400 font-medium">
-                        {earnedAt ? `Earned ${new Date(earnedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}` : 'Earned recently'}
-                    </span>
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                </div>
-            </div>
-        </div>
-    );
-}
-
-/** Locked achievement card */
-function LockedCard({ ach }: { ach: AchievementDef }) {
-    const hasProgress = typeof ach.progress === 'number' && ach.progress > 0;
-
-    return (
-        <div className="group relative bg-gray-50 rounded-2xl border border-gray-200 overflow-hidden transition-all duration-300 hover:border-gray-300 hover:bg-white hover:shadow-md">
-            {/* Muted gradient strip */}
-            <div className={`h-1.5 w-full bg-gradient-to-r ${ach.color} opacity-30`} />
-
-            <div className="p-5">
-                {/* Top row */}
-                <div className="flex items-start justify-between mb-3">
-                    <div className="w-12 h-12 rounded-xl bg-gray-200 flex items-center justify-center text-xl grayscale opacity-50">
-                        {ach.icon}
-                    </div>
-                    <div className="flex flex-col items-end gap-1.5">
-                        <RarityBadge rarity={ach.rarity} />
-                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-gray-400 bg-gray-100 border border-gray-200 rounded-full px-2 py-0.5">
-                            <Sparkles className="w-2.5 h-2.5" />
-                            +{ach.xp} XP
-                        </span>
-                    </div>
-                </div>
-
-                {/* Title + description */}
-                <h3 className="text-sm font-bold text-gray-400 mb-1">{ach.name}</h3>
-                <p className="text-xs text-gray-400 leading-relaxed mb-3">{ach.description}</p>
-
-                {/* Requirement */}
-                <div className="flex items-start gap-2 p-2.5 bg-gray-100 rounded-xl border border-gray-200 mb-3">
-                    <Lock className="w-3.5 h-3.5 text-gray-400 flex-shrink-0 mt-0.5" />
-                    <p className="text-[11px] text-gray-500 font-medium leading-relaxed">{ach.requirement}</p>
-                </div>
-
-                {/* Progress bar (if partial) */}
-                {hasProgress && (
-                    <div>
-                        <div className="flex items-center justify-between mb-1.5">
-                            <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide">Progress</span>
-                            <span className="text-[11px] font-bold text-gray-500">{ach.progress}%</span>
-                        </div>
-                        <div className="h-1.5 bg-gray-200 rounded-full overflow-hidden">
-                            <div
-                                className={`h-full rounded-full bg-gradient-to-r ${ach.color} opacity-60 transition-all duration-700`}
-                                style={{ width: `${ach.progress}%` }}
-                            />
-                        </div>
-                    </div>
-                )}
-            </div>
-        </div>
-    );
-}
-
-/** Top stat pill */
-function StatPill({ icon, label, value, accent }: { icon: React.ReactNode; label: string; value: string | number; accent: string }) {
-    return (
-        <div className={`flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-white border border-gray-200 shadow-sm`}>
-            <div className={`w-7 h-7 rounded-lg ${accent} flex items-center justify-center flex-shrink-0`}>
+        <div className="ach-stat-card">
+            <div
+                className="w-5 h-5 rounded-lg flex items-center justify-center flex-shrink-0"
+                style={{ background: `${accentColor}1a`, color: accentColor }}
+            >
                 {icon}
             </div>
             <div>
-                <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide leading-none">{label}</p>
-                <p className="text-sm font-bold text-gray-900 mt-0.5">{value}</p>
+                <p className="ach-stat-label">{label}</p>
+                <p className="ach-stat-value">{value}</p>
             </div>
+        </div>
+    );
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Unlocked card
+───────────────────────────────────────────────────────────────*/
+function UnlockedCard({ ach, earnedAt }: { ach: AchievementDef; earnedAt?: string }) {
+    const isLegendaryOrEpic = ach.rarity === 'legendary' || ach.rarity === 'epic';
+    return (
+        <div
+            className="ach-card"
+            style={{
+                borderTop: `2.5px solid ${ach.borderTopColor}`,
+                boxShadow: `0 2px 10px ${ach.glowColor}`,
+            }}
+            onMouseEnter={e => {
+                (e.currentTarget as HTMLDivElement).style.boxShadow = `0 6px 24px ${ach.glowColor}, 0 0 0 1px ${ach.borderTopColor}33`;
+            }}
+            onMouseLeave={e => {
+                (e.currentTarget as HTMLDivElement).style.boxShadow = `0 2px 10px ${ach.glowColor}`;
+            }}
+        >
+            {/* Top row: icon + badges */}
+            <div className="ach-card-top">
+                <div
+                    className={`ach-card-icon bg-gradient-to-br ${ach.color}`}
+                    style={{ boxShadow: `0 2px 6px ${ach.glowColor}` }}
+                >
+                    {ach.icon}
+                </div>
+                <div className="ach-card-badges">
+                    <RarityPill rarity={ach.rarity} />
+                    <span className="ach-xp-badge">
+                        <Sparkles className="w-2 h-2" />
+                        +{ach.xp} XP
+                    </span>
+                </div>
+            </div>
+
+            {/* Name */}
+            <p className={`ach-card-name ${isLegendaryOrEpic ? `bg-gradient-to-r ${ach.color} bg-clip-text text-transparent` : 'ach-card-name--unlocked'}`}>
+                {ach.name}
+            </p>
+
+            {/* Description */}
+            <p className="ach-card-desc ach-card-desc--unlocked">{ach.description}</p>
+
+            {/* Footer */}
+            <div className="ach-card-footer">
+                <span className="ach-card-footer-text">
+                    {earnedAt
+                        ? `Earned ${new Date(earnedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`
+                        : 'Earned recently'}
+                </span>
+                <CheckCircle2 className="w-3.5 h-3.5" style={{ color: 'var(--color-primary)' }} />
+            </div>
+        </div>
+    );
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Locked card
+───────────────────────────────────────────────────────────────*/
+function LockedCard({ ach }: { ach: AchievementDef }) {
+    const hasProgress = typeof ach.progress === 'number' && ach.progress > 0;
+    return (
+        <div className="ach-card ach-card--locked">
+            {/* Muted gradient strip */}
+            <div className={`h-0.5 w-full bg-gradient-to-r ${ach.color} opacity-20 -mt-3 -mx-3 mb-2`}
+                style={{ marginTop: '-0.75rem', marginLeft: '-0.75rem', marginRight: '-0.75rem', width: 'calc(100% + 1.5rem)', display: 'block' }}
+            />
+
+            {/* Top row */}
+            <div className="ach-card-top" style={{ marginTop: '0.25rem' }}>
+                <div className="ach-card-icon ach-card-icon--locked">
+                    {ach.icon}
+                </div>
+                <div className="ach-card-badges">
+                    <RarityPill rarity={ach.rarity} />
+                    <span className="ach-xp-badge ach-xp-badge--locked">
+                        <Sparkles className="w-2 h-2" />
+                        +{ach.xp} XP
+                    </span>
+                </div>
+            </div>
+
+            {/* Name + desc */}
+            <p className="ach-card-name ach-card-name--locked">{ach.name}</p>
+            <p className="ach-card-desc ach-card-desc--locked">{ach.description}</p>
+
+            {/* Requirement lockbox */}
+            <div className="ach-lock-box">
+                <Lock className="w-2.5 h-2.5 flex-shrink-0 mt-0.5" style={{ color: 'var(--ach-lock-icon-color)' }} />
+                <p className="ach-lock-text">{ach.requirement}</p>
+            </div>
+
+            {/* Progress */}
+            {hasProgress && (
+                <div>
+                    <div className="flex items-center justify-between">
+                        <span className="ach-lock-bar-label">Progress</span>
+                        <span className="ach-lock-bar-pct">{ach.progress}%</span>
+                    </div>
+                    <div className="ach-lock-bar-track">
+                        <div
+                            className={`ach-lock-bar-fill bg-gradient-to-r ${ach.color}`}
+                            style={{ width: `${ach.progress}%` }}
+                        />
+                    </div>
+                </div>
+            )}
         </div>
     );
 }
@@ -395,6 +237,16 @@ export default function Achievements() {
     const { user } = useAuth();
     const navigate = useNavigate();
 
+    /**
+     * Hydration guard: We only render theme-sensitive content
+     * after the component mounts so that localStorage preferences
+     * (read by ThemeContext) are already applied to <html data-theme>.
+     * This prevents any flash of wrong-mode content.
+     */
+    useTheme(); // ensures we're inside the ThemeProvider
+    const [mounted, setMounted] = useState(false);
+    useEffect(() => { setMounted(true); }, []);
+
     const earnedBadgeIds = user?.badges?.map(b => b.id) ?? [];
 
     const { unlocked, locked, xpFromAchievements, completionPct, nextToUnlock } = useMemo(() => {
@@ -402,230 +254,217 @@ export default function Achievements() {
         const locked = ALL_ACHIEVEMENTS.filter(a => !earnedBadgeIds.includes(a.id));
         const xpFromAchievements = unlocked.reduce((s, a) => s + a.xp, 0);
         const completionPct = Math.round((unlocked.length / ALL_ACHIEVEMENTS.length) * 100);
-
-        // Next achievement to unlock: highest progress among locked, or first locked
         const withProgress = locked.filter(a => typeof a.progress === 'number' && a.progress > 0);
         const nextToUnlock = withProgress.length > 0
             ? withProgress.sort((a, b) => (b.progress ?? 0) - (a.progress ?? 0))[0]
             : locked[0] ?? null;
-
         return { unlocked, locked, xpFromAchievements, completionPct, nextToUnlock };
     }, [earnedBadgeIds]);
 
+    /* Pre-mount: render an invisible placeholder to avoid layout shift */
+    if (!mounted) return <div className="ach-root" aria-hidden="true" />;
+
     return (
-        <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-50">
-            {/* ── Navigation Bar ── */}
-            <div className="sticky top-0 z-30 bg-white/80 backdrop-blur-xl border-b border-gray-200/60 shadow-sm">
-                <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+        <div className="ach-root">
+
+            {/* ══ TOPBAR ══ */}
+            <header className="ach-topbar">
+                {/* Left: back + title */}
+                <div className="flex items-center gap-3">
                     <button
+                        id="ach-back-btn"
+                        className="ach-back-btn"
                         onClick={() => navigate('/dashboard')}
-                        className="flex items-center gap-2 text-sm font-semibold text-gray-600 hover:text-gray-900 bg-gray-100 hover:bg-gray-200 px-3 py-2 rounded-xl transition-all duration-150"
+                        aria-label="Back to Dashboard"
                     >
-                        <ArrowLeft className="w-4 h-4" />
+                        <ArrowLeft className="w-3.5 h-3.5" />
                         Dashboard
                     </button>
-                    <span className="text-sm font-semibold text-gray-400 hidden sm:block">
-                        {user?.username}'s Achievements
-                    </span>
+
+                    <div className="flex items-center gap-2">
+                        <div
+                            className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0"
+                            style={{ background: 'linear-gradient(135deg,#fbbf24,#f97316)' }}
+                        >
+                            <Trophy className="w-3.5 h-3.5 text-white" />
+                        </div>
+                        <h1 className="ach-topbar-title">Achievements</h1>
+                        <span className="ach-topbar-username hidden sm:block">
+                            · {user?.username}
+                        </span>
+                    </div>
+                </div>
+
+                {/* Right: stats + toggle */}
+                <div className="flex items-center gap-2">
+                    <StatMiniCard
+                        icon={<Award className="w-3 h-3" />}
+                        label="Unlocked"
+                        value={`${unlocked.length}/${ALL_ACHIEVEMENTS.length}`}
+                        accentColor="#16a34a"
+                    />
+                    <StatMiniCard
+                        icon={<Sparkles className="w-3 h-3" />}
+                        label="Ach. XP"
+                        value={`${xpFromAchievements} XP`}
+                        accentColor="#f59e0b"
+                    />
+                    <StatMiniCard
+                        icon={<TrendingUp className="w-3 h-3" />}
+                        label="Complete"
+                        value={`${completionPct}%`}
+                        accentColor="#6366f1"
+                    />
                     <ThemeToggle />
                 </div>
-            </div>
+            </header>
 
-            <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-8">
-
-                {/* ── Page Header ── */}
-                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-5">
-                    <div>
-                        <div className="flex items-center gap-3 mb-1.5">
-                            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center shadow-sm">
-                                <Trophy className="w-5 h-5 text-white" />
-                            </div>
-                            <h1 className="text-2xl font-bold text-gray-900">Achievements</h1>
-                        </div>
-                        <p className="text-sm text-gray-500 ml-0.5">Track your milestones and celebrate consistency</p>
-                    </div>
-
-                    {/* Quick stats row */}
-                    <div className="flex flex-wrap gap-2">
-                        <StatPill
-                            icon={<Award className="w-3.5 h-3.5 text-emerald-600" />}
-                            label="Unlocked"
-                            value={`${unlocked.length} / ${ALL_ACHIEVEMENTS.length}`}
-                            accent="bg-emerald-50"
-                        />
-                        <StatPill
-                            icon={<Sparkles className="w-3.5 h-3.5 text-amber-500" />}
-                            label="Achievement XP"
-                            value={`${xpFromAchievements} XP`}
-                            accent="bg-amber-50"
-                        />
-                        <StatPill
-                            icon={<TrendingUp className="w-3.5 h-3.5 text-indigo-500" />}
-                            label="Complete"
-                            value={`${completionPct}%`}
-                            accent="bg-indigo-50"
-                        />
-                    </div>
-                </div>
+            {/* ══ SCROLLABLE BODY ══ */}
+            <div className="ach-body">
 
                 {/* ── Progress Overview Card ── */}
-                <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
-                    <div className="px-6 py-5 flex flex-col sm:flex-row items-center gap-6">
+                <div className="ach-overview-card" id="ach-overview">
+                    <div className="ach-overview-inner">
 
-                        {/* Circular ring */}
+                        {/* Ring */}
                         <div className="relative flex-shrink-0">
-                            <ProgressRing pct={completionPct} size={96} stroke={8} color="#10b981" />
+                            <ProgressRing pct={completionPct} />
                             <div className="absolute inset-0 flex flex-col items-center justify-center">
-                                <span className="text-lg font-bold text-gray-900">{completionPct}%</span>
-                                <span className="text-[9px] font-semibold text-gray-400 uppercase tracking-wide">Done</span>
+                                <span className="text-sm font-bold" style={{ color: 'var(--ach-text-heading)' }}>
+                                    {completionPct}%
+                                </span>
+                                <span className="ach-stat-group-sub" style={{ fontSize: '0.5rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                                    Done
+                                </span>
                             </div>
                         </div>
 
-                        {/* Divider (vertical on desktop) */}
-                        <div className="hidden sm:block w-px h-16 bg-gray-100" />
+                        <div className="ach-overview-divider" />
 
                         {/* Stats */}
-                        <div className="flex-1 grid grid-cols-2 sm:grid-cols-3 gap-4">
+                        <div className="ach-overview-stats">
                             <div>
-                                <p className="text-xs text-gray-400 font-semibold uppercase tracking-wide mb-0.5">Unlocked</p>
-                                <p className="text-2xl font-bold text-gray-900">{unlocked.length}</p>
-                                <p className="text-xs text-gray-400">of {ALL_ACHIEVEMENTS.length} total</p>
+                                <p className="ach-stat-group-label">Unlocked</p>
+                                <p className="ach-stat-group-value">{unlocked.length}</p>
+                                <p className="ach-stat-group-sub">of {ALL_ACHIEVEMENTS.length} total</p>
                             </div>
                             <div>
-                                <p className="text-xs text-gray-400 font-semibold uppercase tracking-wide mb-0.5">XP Earned</p>
-                                <p className="text-2xl font-bold text-amber-600">{xpFromAchievements}</p>
-                                <p className="text-xs text-gray-400">from achievements</p>
+                                <p className="ach-stat-group-label">Achievement XP</p>
+                                <p className="ach-stat-group-value" style={{ color: 'var(--ach-xp-text)' }}>
+                                    {xpFromAchievements}
+                                </p>
+                                <p className="ach-stat-group-sub">from badges</p>
                             </div>
-                            <div className="col-span-2 sm:col-span-1">
-                                <p className="text-xs text-gray-400 font-semibold uppercase tracking-wide mb-0.5">Up Next</p>
+                            <div>
+                                <p className="ach-stat-group-label">Up Next</p>
                                 {nextToUnlock ? (
-                                    <div className="flex items-center gap-2 mt-1">
-                                        <div className="text-lg">{nextToUnlock.icon}</div>
+                                    <div className="flex items-center gap-1.5 mt-0.5">
+                                        <span className="text-base">{nextToUnlock.icon}</span>
                                         <div>
-                                            <p className="text-sm font-bold text-gray-800">{nextToUnlock.name}</p>
-                                            <p className="text-[11px] text-gray-400">{nextToUnlock.requirement}</p>
+                                            <p className="ach-card-name ach-card-name--unlocked" style={{ marginBottom: 0 }}>
+                                                {nextToUnlock.name}
+                                            </p>
+                                            <p className="ach-stat-group-sub">
+                                                {nextToUnlock.progress ? `${nextToUnlock.progress}% done` : nextToUnlock.requirement}
+                                            </p>
                                         </div>
                                     </div>
                                 ) : (
-                                    <p className="text-sm font-bold text-emerald-600">🎉 All unlocked!</p>
+                                    <p className="ach-card-name" style={{ color: 'var(--color-primary)', marginBottom: 0 }}>
+                                        🎉 All done!
+                                    </p>
                                 )}
                             </div>
                         </div>
 
-                        {/* Progress bar (full width on mobile) */}
-                        <div className="w-full sm:hidden">
-                            <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
-                                <div
-                                    className="h-full bg-gradient-to-r from-green-500 to-emerald-400 rounded-full transition-all duration-700"
-                                    style={{ width: `${completionPct}%` }}
-                                />
+                        {/* Overall progress bar (desktop) */}
+                        <div className="hidden sm:block w-36 flex-shrink-0">
+                            <div className="flex items-center justify-between mb-1">
+                                <span className="ach-stat-group-label">Overall</span>
+                                <span className="ach-stat-group-sub">{unlocked.length}/{ALL_ACHIEVEMENTS.length}</span>
                             </div>
-                        </div>
-                    </div>
-
-                    {/* Full-width progress bar (desktop) */}
-                    <div className="hidden sm:block px-6 pb-5">
-                        <div className="flex items-center justify-between mb-1.5">
-                            <span className="text-[11px] font-semibold text-gray-400 uppercase tracking-wide">Overall Progress</span>
-                            <span className="text-[11px] font-semibold text-gray-500">{unlocked.length} / {ALL_ACHIEVEMENTS.length}</span>
-                        </div>
-                        <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
-                            <div
-                                className="h-full bg-gradient-to-r from-green-500 to-emerald-400 rounded-full transition-all duration-700"
-                                style={{ width: `${completionPct}%` }}
-                            />
+                            <div className="ach-bar-track">
+                                <div className="ach-bar-fill" style={{ width: `${completionPct}%` }} />
+                            </div>
                         </div>
                     </div>
                 </div>
 
                 {/* ── Unlocked Section ── */}
-                <div>
-                    <div className="flex items-center gap-3 mb-4">
-                        <div className="w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-center">
-                            <Award className="w-4 h-4 text-emerald-600" />
-                        </div>
-                        <h2 className="text-base font-bold text-gray-900">Unlocked</h2>
-                        <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 border border-emerald-200">
-                            {unlocked.length}
-                        </span>
+                <div className="ach-section-header">
+                    <div className="ach-section-icon-wrap ach-section-icon-wrap--unlocked">
+                        <Award className="w-3 h-3" style={{ color: 'var(--ach-section-unlocked-text)' }} />
                     </div>
-
-                    {unlocked.length > 0 ? (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                            {unlocked.map(ach => (
-                                <UnlockedCard
-                                    key={ach.id}
-                                    ach={ach}
-                                    earnedAt={user?.badges?.find(b => b.id === ach.id)?.earnedAt}
-                                />
-                            ))}
-                        </div>
-                    ) : (
-                        <div className="flex flex-col items-center justify-center py-14 bg-white rounded-2xl border border-gray-200 border-dashed text-center">
-                            <div className="text-5xl mb-4">🏆</div>
-                            <p className="text-sm font-bold text-gray-700 mb-1">No achievements yet</p>
-                            <p className="text-xs text-gray-400 max-w-xs">Start completing your habits consistently and you'll earn your first badge soon!</p>
-                        </div>
-                    )}
+                    <h2 className="ach-section-title ach-section-title--unlocked">Unlocked</h2>
+                    <span className="ach-section-count ach-section-count--unlocked">{unlocked.length}</span>
                 </div>
 
-                {/* ── Section Divider ── */}
-                <div className="flex items-center gap-4">
-                    <div className="flex-1 h-px bg-gray-200" />
-                    <span className="text-xs font-semibold text-gray-400 uppercase tracking-widest">Locked Achievements</span>
-                    <div className="flex-1 h-px bg-gray-200" />
+                {unlocked.length > 0 ? (
+                    <div className="ach-grid" id="ach-unlocked-grid">
+                        {unlocked.map(ach => (
+                            <UnlockedCard
+                                key={ach.id}
+                                ach={ach}
+                                earnedAt={user?.badges?.find(b => b.id === ach.id)?.earnedAt}
+                            />
+                        ))}
+                    </div>
+                ) : (
+                    <div className="ach-empty">
+                        <div className="text-3xl">🏆</div>
+                        <p className="ach-empty-title">No achievements yet</p>
+                        <p className="ach-empty-sub">Start completing habits consistently to earn your first badge!</p>
+                    </div>
+                )}
+
+                {/* ── Divider ── */}
+                <div className="ach-divider">
+                    <div className="ach-divider-line" />
+                    <span className="ach-divider-label">Still Locked</span>
+                    <div className="ach-divider-line" />
                 </div>
 
                 {/* ── Locked Section ── */}
-                <div>
-                    <div className="flex items-center gap-3 mb-4">
-                        <div className="w-8 h-8 rounded-lg bg-gray-100 border border-gray-200 flex items-center justify-center">
-                            <Lock className="w-4 h-4 text-gray-400" />
-                        </div>
-                        <h2 className="text-base font-bold text-gray-600">Still Locked</h2>
-                        <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-gray-100 text-gray-500 border border-gray-200">
-                            {locked.length}
-                        </span>
+                <div className="ach-section-header">
+                    <div className="ach-section-icon-wrap ach-section-icon-wrap--locked">
+                        <Lock className="w-3 h-3" style={{ color: 'var(--ach-section-locked-text)' }} />
                     </div>
-
-                    {locked.length > 0 ? (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                            {locked.map(ach => (
-                                <LockedCard key={ach.id} ach={ach} />
-                            ))}
-                        </div>
-                    ) : (
-                        <div className="flex flex-col items-center justify-center py-10 bg-white rounded-2xl border border-gray-200 text-center">
-                            <div className="text-4xl mb-3">🎉</div>
-                            <p className="text-sm font-bold text-gray-800">All achievements unlocked!</p>
-                            <p className="text-xs text-gray-400 mt-1">You're a legend. Truly.</p>
-                        </div>
-                    )}
+                    <h2 className="ach-section-title ach-section-title--locked">Still Locked</h2>
+                    <span className="ach-section-count ach-section-count--locked">{locked.length}</span>
                 </div>
+
+                {locked.length > 0 ? (
+                    <div className="ach-grid" id="ach-locked-grid">
+                        {locked.map(ach => (
+                            <LockedCard key={ach.id} ach={ach} />
+                        ))}
+                    </div>
+                ) : (
+                    <div className="ach-empty">
+                        <div className="text-3xl">🎉</div>
+                        <p className="ach-empty-title">All achievements unlocked!</p>
+                        <p className="ach-empty-sub">You're a legend. Truly.</p>
+                    </div>
+                )}
 
                 {/* ── Motivational Footer ── */}
-                <div className="relative bg-gradient-to-r from-emerald-600 to-green-500 rounded-2xl p-6 sm:p-8 overflow-hidden text-white">
-                    {/* Decorative circles */}
-                    <div className="absolute -top-8 -right-8 w-36 h-36 rounded-full bg-white/10" />
-                    <div className="absolute -bottom-10 -left-4 w-28 h-28 rounded-full bg-white/5" />
-                    <div className="relative flex items-center gap-5">
-                        <div className="w-12 h-12 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center flex-shrink-0">
-                            <Flame className="w-6 h-6 text-white" />
-                        </div>
-                        <div>
-                            <p className="text-base font-bold mb-0.5">Keep the momentum going!</p>
-                            <p className="text-sm text-white/80">
-                                Every habit you complete builds towards your next achievement. Stay consistent — greatness is cumulative.
-                            </p>
-                        </div>
-                        <div className="hidden sm:flex items-center gap-1.5 ml-auto pl-6 flex-shrink-0">
-                            <Target className="w-5 h-5 text-white/60" />
-                            <span className="text-sm font-bold">{locked.length} to go</span>
-                        </div>
+                <div className="ach-footer-card" id="ach-footer">
+                    <div className="ach-footer-icon-wrap">
+                        <Flame className="w-4 h-4" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                        <p className="ach-footer-title">Keep the momentum going!</p>
+                        <p className="ach-footer-sub">
+                            Every habit you complete builds towards your next achievement. Stay consistent — greatness is cumulative.
+                        </p>
+                    </div>
+                    <div className="ach-footer-badge hidden sm:flex">
+                        <Target className="w-3.5 h-3.5" />
+                        <span>{locked.length} to go</span>
                     </div>
                 </div>
 
-            </div>
+            </div>{/* /ach-body */}
         </div>
     );
 }
