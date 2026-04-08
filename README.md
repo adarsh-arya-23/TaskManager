@@ -7,6 +7,8 @@ A beautiful, gamified habit tracking application inspired by LeetCode Daily. Bui
 ![React](https://img.shields.io/badge/React-61DAFB?style=for-the-badge&logo=react&logoColor=black)
 ![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=node.js&logoColor=white)
 
+## ✨ Live Link: https://task-manager-kappa-coral.vercel.app/login
+
 ## ✨ Features
 
 ### 🎯 Core Features
