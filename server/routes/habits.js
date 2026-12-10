@@ -1,4 +1,5 @@
 import express from 'express';
+import mongoose from 'mongoose';
 import { body, validationResult } from 'express-validator';
 import Habit from '../models/Habit.js';
 import DailyLog from '../models/DailyLog.js';
@@ -6,6 +7,8 @@ import User from '../models/User.js';
 import { auth } from '../middleware/auth.js';
 
 const router = express.Router();
+
+const isValidObjectId = (id) => typeof id === 'string' && mongoose.Types.ObjectId.isValid(id);
 
 // Get all habits for user
 router.get('/', auth, async (req, res) => {
@@ -21,6 +24,9 @@ router.get('/', auth, async (req, res) => {
 // Get single habit
 router.get('/:id', auth, async (req, res) => {
     try {
+        if (!isValidObjectId(req.params.id)) {
+            return res.status(404).json({ message: 'Habit not found' });
+        }
         const habit = await Habit.findOne({ _id: req.params.id, userId: req.userId });
         if (!habit) {
             return res.status(404).json({ message: 'Habit not found' });
@@ -92,6 +98,9 @@ router.post('/',
 router.delete('/:id', auth, async (req, res) => {
     try {
         const habitId = req.params.id;
+        if (!isValidObjectId(habitId)) {
+            return res.status(404).json({ message: 'Habit not found' });
+        }
         const habit = await Habit.findOne({ _id: habitId, userId: req.userId });
 
         if (!habit) {
@@ -146,11 +155,13 @@ router.delete('/:id', auth, async (req, res) => {
 
         res.json({
             message: 'Habit and all related data deleted successfully',
-            updatedUser: {
-                totalXP: user.totalXP,
-                level: user.level,
-                badges: user.badges
-            }
+            updatedUser: user
+                ? {
+                      totalXP: user.totalXP,
+                      level: user.level,
+                      badges: user.badges,
+                  }
+                : null,
         });
     } catch (error) {
         console.error('Delete habit error:', error);
@@ -161,6 +172,9 @@ router.delete('/:id', auth, async (req, res) => {
 // Get logs for a habit
 router.get('/:id/logs', auth, async (req, res) => {
     try {
+        if (!isValidObjectId(req.params.id)) {
+            return res.status(404).json({ message: 'Habit not found' });
+        }
         const habit = await Habit.findOne({ _id: req.params.id, userId: req.userId });
         if (!habit) {
             return res.status(404).json({ message: 'Habit not found' });
@@ -178,14 +192,24 @@ router.get('/:id/logs', auth, async (req, res) => {
 router.post('/:id/logs', auth, async (req, res) => {
     try {
         const { date, completed = true, note = '' } = req.body;
+        if (!isValidObjectId(req.params.id)) {
+            return res.status(404).json({ message: 'Habit not found' });
+        }
 
         const habit = await Habit.findOne({ _id: req.params.id, userId: req.userId });
         if (!habit) {
             return res.status(404).json({ message: 'Habit not found' });
         }
 
+        if (!date) {
+            return res.status(400).json({ message: 'Date is required' });
+        }
+
         // Parse date to start of day
         const logDate = new Date(date);
+        if (Number.isNaN(logDate.getTime())) {
+            return res.status(400).json({ message: 'Invalid date' });
+        }
         logDate.setHours(0, 0, 0, 0);
 
         // Check if log already exists
@@ -216,9 +240,11 @@ router.post('/:id/logs', auth, async (req, res) => {
 
             // Update user XP
             const user = await User.findById(req.userId);
-            user.totalXP += habit.xpPerCompletion;
-            user.calculateLevel();
-            await user.save();
+            if (user) {
+                user.totalXP += habit.xpPerCompletion;
+                user.calculateLevel();
+                await user.save();
+            }
         }
 
         // Recalculate streak
@@ -229,6 +255,9 @@ router.post('/:id/logs', auth, async (req, res) => {
 
         res.status(201).json(log);
     } catch (error) {
+        if (error?.code === 11000) {
+            return res.status(409).json({ message: 'Log already exists for this date' });
+        }
         console.error('Create log error:', error);
         res.status(500).json({ message: 'Server error' });
     }
@@ -238,6 +267,9 @@ router.post('/:id/logs', auth, async (req, res) => {
 router.put('/:id/logs/:logId', auth, async (req, res) => {
     try {
         const { completed, note } = req.body;
+        if (!isValidObjectId(req.params.id) || !isValidObjectId(req.params.logId)) {
+            return res.status(404).json({ message: 'Log not found' });
+        }
 
         const habit = await Habit.findOne({ _id: req.params.id, userId: req.userId });
         if (!habit) {
@@ -268,9 +300,11 @@ router.put('/:id/logs/:logId', auth, async (req, res) => {
 
             // Update user XP
             const user = await User.findById(req.userId);
-            user.totalXP = Math.max(0, user.totalXP + xpChange);
-            user.calculateLevel();
-            await user.save();
+            if (user) {
+                user.totalXP = Math.max(0, user.totalXP + xpChange);
+                user.calculateLevel();
+                await user.save();
+            }
         }
 
         // Recalculate streak
@@ -331,6 +365,7 @@ async function updateHabitStreak(habit) {
 // Helper function to check and award badges
 async function checkAndAwardBadges(userId, habit) {
     const user = await User.findById(userId);
+    if (!user) return [];
     const logs = await DailyLog.find({ habitId: habit._id }).sort({ date: -1 });
 
     const newBadges = [];

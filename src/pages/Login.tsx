@@ -1,136 +1,152 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import {
+    AlertCircle,
+    ArrowRight,
+    Lock,
+    Mail,
+} from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
-import { Mail, Lock, AlertCircle, ArrowRight, Zap, TrendingUp, Users } from 'lucide-react';
+import { User } from '../types';
 import GoogleSignInButton from '../components/GoogleSignInButton';
 import AuthFormInput from '../components/AuthFormInput';
 import AuthLayout from '../components/AuthLayout';
-
-const BRAND_FEATURES = [
-    { icon: Zap, label: '10,000+ active users' },
-    { icon: TrendingUp, label: 'Streak tracking built-in' },
-    { icon: Users, label: 'Community goals & challenges' },
-];
+import { AuthCompanionPanel } from '../components/mascot/AuthCompanionPanel';
+import { useAuthMascotState } from '../components/mascot/useAuthMascotState';
+import { Button, Modal } from '../components/ui';
 
 export default function Login() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
+    const [succeeded, setSucceeded] = useState(false);
+    const [showResetInfo, setShowResetInfo] = useState(false);
 
-    const { login } = useAuth();
+    const { login, establishSession } = useAuth();
     const navigate = useNavigate();
+
+    const {
+        expression,
+        caption,
+        handleFocusField,
+        handleBlurField,
+        notifyTyping,
+        setPasswordVisibility,
+    } = useAuthMascotState({
+        mode: 'login',
+        loading,
+        succeeded,
+        hasError: Boolean(error) || Object.keys(fieldErrors).length > 0,
+    });
+
+    const clearFieldError = (field: string) => {
+        setFieldErrors((prev) => {
+            if (!prev[field]) return prev;
+            const next = { ...prev };
+            delete next[field];
+            return next;
+        });
+    };
+
+    const validate = () => {
+        const nextErrors: Record<string, string> = {};
+        if (!email.trim()) {
+            nextErrors.email = 'Email address is required.';
+        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+            nextErrors.email = 'Please enter a valid email address.';
+        }
+        if (!password) {
+            nextErrors.password = 'Password is required.';
+        }
+        return nextErrors;
+    };
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setError('');
+
+        const nextErrors = validate();
+        setFieldErrors(nextErrors);
+        if (Object.keys(nextErrors).length > 0) return;
+
         setLoading(true);
         try {
-            await login(email, password);
+            await login(email.trim(), password);
+            setSucceeded(true);
             navigate('/dashboard');
-        } catch (err: any) {
-            setError(err.response?.data?.message || 'Incorrect email or password. Please try again.');
+        } catch (err: unknown) {
+            const axiosLike = err as { response?: { data?: { message?: string } } };
+            const message = !axiosLike?.response
+                ? 'Unable to connect to the server. Please check your connection and try again.'
+                : axiosLike.response.data?.message ||
+                  'Incorrect email or password. Please try again.';
+            setError(message);
         } finally {
             setLoading(false);
         }
     };
 
-    const handleGoogleSuccess = (token: string) => {
-        localStorage.setItem('token', token);
+    const handleGoogleSuccess = (token: string, googleUser: User) => {
+        if (googleUser && googleUser._id) {
+            establishSession(token, {
+                ...googleUser,
+                role: googleUser.role ?? 'user',
+                createdAt: googleUser.createdAt ?? new Date().toISOString(),
+                totalXP: googleUser.totalXP ?? 0,
+                level: googleUser.level ?? 1,
+                badges: googleUser.badges ?? [],
+            });
+        }
+        setSucceeded(true);
         navigate('/dashboard');
     };
 
-    const handleGoogleError = () =>
-        setError('Google sign-in failed. Please try again.');
+    const handleGoogleError = (message?: string) => {
+        setError(message || 'Google sign-in failed. Please try again.');
+    };
 
     return (
         <AuthLayout animationKey="login">
-            <div className="auth-card auth-fade-in">
+            <div className="hf-auth-card">
+                <AuthCompanionPanel
+                    kicker="HabitFlow Companion"
+                    note="Every unbroken check-in strengthens your daily rhythm."
+                    expression={expression}
+                    caption={caption}
+                />
 
-                {/* ══ LEFT — Brand panel ══ */}
-                <div className="auth-panel-brand" aria-hidden="true">
-
-                    {/* Clean static brand mark */}
-                    <div className="w-20 h-20 rounded-3xl flex items-center justify-center relative z-10" style={{ background: 'linear-gradient(135deg, #16a34a, #15803d)', boxShadow: '0 12px 40px rgba(22,163,74,0.35)' }}>
-                        <Zap className="w-10 h-10 text-white" />
-                    </div>
-
-                    {/* Copy */}
-                    <div className="text-center mt-8 relative z-10 px-3">
-                        <h2
-                            className="text-[22px] font-semibold tracking-tight leading-snug mb-2.5"
-                            style={{ color: 'var(--auth-brand-text)' }}
-                        >
-                            Master Your Habits
-                        </h2>
-                        <p
-                            className="text-[14px] leading-relaxed mb-7"
-                            style={{ color: 'var(--auth-brand-sub)' }}
-                        >
-                            Build consistency, track streaks, and become the best version of yourself.
-                        </p>
-
-                        {/* Feature pills */}
-                        <div className="flex flex-col gap-2.5">
-                            {BRAND_FEATURES.map(({ icon: Icon, label }) => (
-                                <span key={label} className="auth-brand-badge">
-                                    <Icon className="w-3.5 h-3.5 opacity-80" />
-                                    {label}
-                                </span>
-                            ))}
-                        </div>
-                    </div>
-                </div>
-
-                {/* ══ RIGHT — Form panel ══ */}
-                <div className="auth-panel-form">
-                    <div className="max-w-[360px] mx-auto w-full">
-
-                        {/* Heading */}
-                        <div className="mb-7">
-                            <h1
-                                className="text-[30px] font-semibold tracking-tight mb-1.5 leading-tight"
-                                style={{ color: 'var(--auth-form-text)' }}
-                            >
-                                Welcome{' '}
-                                <span style={{ color: 'var(--auth-primary)' }}>Back</span>
+                <div className="hf-auth-form-pane">
+                    <div className="hf-auth-form-inner">
+                        <div className="mb-5">
+                            <h1 className="hf-auth-heading">
+                                Welcome <em>back.</em>
                             </h1>
-                            <p className="text-[15px]" style={{ color: 'var(--auth-form-sub)' }}>
-                                Sign in to continue your streak journey.
-                            </p>
+                            <p className="hf-auth-subcopy">Your progress is waiting.</p>
                         </div>
 
-                        {/* Global error */}
                         {error && (
-                            <div className="auth-error mb-5" role="alert">
+                            <div className="hf-auth-global-err" role="alert">
                                 <AlertCircle
-                                    className="w-4 h-4 flex-shrink-0 mt-px"
-                                    style={{ color: 'var(--auth-error-icon)' }}
+                                    className="w-4 h-4 flex-shrink-0 mt-0.5"
                                     aria-hidden="true"
                                 />
-                                <p className="auth-error-text">{error}</p>
+                                <span>{error}</span>
                             </div>
                         )}
 
-                        {/* Google SSO */}
                         <GoogleSignInButton
                             onSuccess={handleGoogleSuccess}
                             onError={handleGoogleError}
                         />
 
-                        {/* Divider */}
-                        <div className="flex items-center gap-3 my-5">
-                            <div className="flex-grow h-px" style={{ background: 'var(--auth-divider-border)' }} />
-                            <span
-                                className="text-[11px] font-medium uppercase tracking-wider"
-                                style={{ color: 'var(--auth-divider-text)' }}
-                            >
-                                or with email
-                            </span>
-                            <div className="flex-grow h-px" style={{ background: 'var(--auth-divider-border)' }} />
+                        <div className="hf-auth-divider" aria-hidden="true">
+                            <span className="hf-auth-divider-line" />
+                            <span className="hf-auth-divider-lbl">or with email</span>
+                            <span className="hf-auth-divider-line" />
                         </div>
 
-                        {/* Form */}
                         <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
                             <AuthFormInput
                                 label="Email address"
@@ -138,9 +154,17 @@ export default function Login() {
                                 id="login-email"
                                 type="email"
                                 value={email}
-                                onChange={(e) => setEmail(e.target.value)}
+                                onFocus={() => handleFocusField('email')}
+                                onBlur={() => handleBlurField('email')}
+                                onChange={(e) => {
+                                    setEmail(e.target.value);
+                                    clearFieldError('email');
+                                    if (error) setError('');
+                                    notifyTyping('email');
+                                }}
                                 placeholder="name@company.com"
                                 autoComplete="email"
+                                error={fieldErrors.email}
                                 required
                             />
 
@@ -151,67 +175,80 @@ export default function Login() {
                                     id="login-password"
                                     type="password"
                                     value={password}
-                                    onChange={(e) => setPassword(e.target.value)}
+                                    onFocus={() => handleFocusField('password')}
+                                    onBlur={() => handleBlurField('password')}
+                                    onChange={(e) => {
+                                        setPassword(e.target.value);
+                                        clearFieldError('password');
+                                        if (error) setError('');
+                                        notifyTyping('password');
+                                    }}
+                                    onPasswordVisibilityChange={(visible) =>
+                                        setPasswordVisibility('password', visible)
+                                    }
                                     placeholder="••••••••"
                                     autoComplete="current-password"
+                                    error={fieldErrors.password}
                                     required
                                 />
-                                {/* Forgot password — sits right below the field */}
-                                <div className="flex justify-end mt-1.5">
-                                    <Link
-                                        to="/forgot-password"
-                                        className="text-[12px] font-medium transition-colors duration-200"
-                                        style={{ color: 'var(--auth-link)' }}
-                                        onMouseOver={(e) => (e.currentTarget.style.color = 'var(--auth-link-hover)')}
-                                        onMouseOut={(e) => (e.currentTarget.style.color = 'var(--auth-link)')}
+
+                                <div className="flex justify-end mt-1">
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowResetInfo(true)}
+                                        className="hf-auth-text-btn"
                                     >
                                         Forgot password?
-                                    </Link>
+                                    </button>
                                 </div>
                             </div>
 
-                            {/* CTA */}
-                            <button
+                            <Button
                                 type="submit"
-                                disabled={loading}
-                                className="auth-btn-primary"
+                                variant="primary"
+                                size="lg"
+                                fullWidth
+                                loading={loading}
                                 aria-busy={loading}
-                            >
-                                {loading ? (
-                                    <span
-                                        className="w-5 h-5 rounded-full border-2 border-white/30 border-t-white animate-spin"
-                                        aria-label="Signing in…"
-                                    />
-                                ) : (
-                                    <>
-                                        Sign In
+                                iconRight={
+                                    !loading ? (
                                         <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                                    </>
-                                )}
-                            </button>
+                                    ) : undefined
+                                }
+                            >
+                                {loading ? 'Signing in...' : 'Sign In'}
+                            </Button>
                         </form>
 
-                        {/* Footer */}
-                        <p
-                            className="mt-6 text-center text-[13px]"
-                            style={{ color: 'var(--auth-footer-text)' }}
-                        >
-                            Don't have an account?{' '}
-                            <Link
-                                to="/signup"
-                                className="font-semibold underline underline-offset-2 transition-colors duration-200"
-                                style={{ color: 'var(--auth-link)' }}
-                                onMouseOver={(e) => (e.currentTarget.style.color = 'var(--auth-link-hover)')}
-                                onMouseOut={(e) => (e.currentTarget.style.color = 'var(--auth-link)')}
-                            >
+                        <p className="hf-auth-footer">
+                            Don&apos;t have an account?{' '}
+                            <Link to="/signup" className="hf-auth-switch-link">
                                 Create account
                             </Link>
                         </p>
-
                     </div>
                 </div>
-
             </div>
+
+            <Modal
+                open={showResetInfo}
+                onClose={() => setShowResetInfo(false)}
+                title="Password Assistance"
+                subtitle="Account recovery guidance"
+                size="sm"
+                footer={
+                    <Button variant="primary" onClick={() => setShowResetInfo(false)}>
+                        Got it
+                    </Button>
+                }
+            >
+                <p
+                    className="text-sm leading-relaxed"
+                    style={{ color: 'var(--hf-text-secondary)' }}
+                >
+                    Self-service email password reset is not configured in this workspace yet. If your account is linked to Google, you can sign in using <strong>Continue with Google</strong>, or contact your workspace administrator for assistance.
+                </p>
+            </Modal>
         </AuthLayout>
     );
 }

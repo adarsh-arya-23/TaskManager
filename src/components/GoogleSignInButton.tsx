@@ -1,54 +1,98 @@
-import { useGoogleLogin } from '@react-oauth/google';
+import { useState } from 'react';
+import { GoogleOAuthProvider, useGoogleLogin } from '@react-oauth/google';
+import { Loader2 } from 'lucide-react';
 import api from '../utils/api';
+import { AuthResponse, User } from '../types';
+
+const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID?.trim() || '';
+const IS_GOOGLE_CONFIGURED =
+    Boolean(GOOGLE_CLIENT_ID) && !GOOGLE_CLIENT_ID.startsWith('YOUR_GOOGLE_CLIENT_ID');
 
 interface GoogleSignInButtonProps {
-    onSuccess: (token: string, user: any) => void;
-    onError?: () => void;
+    onSuccess: (token: string, user: User) => void;
+    onError?: (message?: string) => void;
 }
 
-export default function GoogleSignInButton({ onSuccess, onError }: GoogleSignInButtonProps) {
+function GoogleIcon() {
+    return (
+        <svg className="w-[18px] h-[18px] flex-shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
+            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
+        </svg>
+    );
+}
+
+function GoogleSignInTrigger({ onSuccess, onError }: GoogleSignInButtonProps) {
+    const [exchanging, setExchanging] = useState(false);
+
     const login = useGoogleLogin({
         onSuccess: async (tokenResponse) => {
+            if (!tokenResponse?.access_token) {
+                onError?.('Google did not return an authorization token.');
+                return;
+            }
+            setExchanging(true);
             try {
-                const userInfoResponse = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-                    headers: { Authorization: `Bearer ${tokenResponse.access_token}` },
+                const response = await api.post<AuthResponse>('/auth/google', {
+                    accessToken: tokenResponse.access_token,
                 });
-                const userInfo = await userInfoResponse.json();
-
-                const response = await api.post('/auth/google', {
-                    email: userInfo.email,
-                    name: userInfo.name,
-                    googleId: userInfo.sub,
-                    picture: userInfo.picture,
-                });
-
                 onSuccess(response.data.token, response.data.user);
-            } catch (error) {
-                console.error('Google sign-in error:', error);
-                onError?.();
+            } catch (error: unknown) {
+                const msg =
+                    (error as { response?: { data?: { message?: string } } })?.response?.data
+                        ?.message || 'Google sign-in failed. Please try again.';
+                onError?.(msg);
+            } finally {
+                setExchanging(false);
             }
         },
         onError: () => {
-            console.error('Google sign-in failed');
-            onError?.();
+            onError?.('Google sign-in was cancelled or failed. Please try again.');
         },
     });
 
     return (
         <button
             type="button"
+            disabled={exchanging}
+            aria-busy={exchanging}
             onClick={() => login()}
-            className="auth-btn-social"
+            className="hf-auth-social-btn"
             aria-label="Continue with Google"
         >
-            {/* Google coloured G logo */}
-            <svg className="w-[18px] h-[18px] flex-shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
-                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
-                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
-                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
-            </svg>
-            <span className="font-semibold">Continue with Google</span>
+            {exchanging ? (
+                <Loader2 className="w-[18px] h-[18px] animate-spin flex-shrink-0" aria-hidden="true" />
+            ) : (
+                <GoogleIcon />
+            )}
+            <span>{exchanging ? 'Connecting Google...' : 'Continue with Google'}</span>
         </button>
+    );
+}
+
+/**
+ * Lazy-scoped Google OAuth button ensuring @react-oauth/google only initializes on /login.
+ */
+export default function GoogleSignInButton({ onSuccess, onError }: GoogleSignInButtonProps) {
+    if (!IS_GOOGLE_CONFIGURED) {
+        return (
+            <button
+                type="button"
+                onClick={() => onError?.('Google sign-in is not configured in this environment.')}
+                className="hf-auth-social-btn"
+                aria-label="Continue with Google"
+            >
+                <GoogleIcon />
+                <span>Continue with Google</span>
+            </button>
+        );
+    }
+
+    return (
+        <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
+            <GoogleSignInTrigger onSuccess={onSuccess} onError={onError} />
+        </GoogleOAuthProvider>
     );
 }

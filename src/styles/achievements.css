@@ -1,0 +1,799 @@
+/* ==========================================================================
+   HabitFlow Phase 5 — Achievements Collectible Gallery Stylesheet
+   Scoped under .hf-ach-* using unified --hf-* semantic tokens.
+   Natural document flow (removes legacy 100vh overflow locks).
+   ========================================================================== */
+
+.hf-ach-page {
+    width: 100%;
+    max-width: var(--hf-container-workspace);
+    margin-inline: auto;
+    padding: 18px 12px 52px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    min-width: 0;
+}
+
+@media (min-width: 375px) {
+    .hf-ach-page {
+        padding: 20px 16px 52px;
+    }
+}
+
+@media (min-width: 768px) {
+    .hf-ach-page {
+        padding: 26px 26px 56px;
+        gap: 26px;
+    }
+}
+
+@media (min-width: 1280px) {
+    .hf-ach-page {
+        padding: 32px 36px 64px;
+        gap: 28px;
+    }
+}
+
+/* ==========================================================================
+   Hero Section
+   ========================================================================== */
+.hf-ach-hero {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 22px 18px;
+    border-radius: var(--hf-radius-xl);
+    background: var(--hf-bg-surface);
+    border: 1px solid var(--hf-border-subtle);
+    box-shadow: var(--hf-shadow-sm);
+    position: relative;
+    overflow: hidden;
+}
+
+:root[data-theme='dark'] .hf-ach-hero {
+    background:
+        radial-gradient(ellipse 65% 90% at 95% 0%, rgba(16, 185, 129, 0.14), transparent 64%),
+        var(--hf-bg-surface);
+}
+
+:root[data-theme='light'] .hf-ach-hero {
+    background:
+        radial-gradient(ellipse 65% 90% at 95% 0%, rgba(16, 185, 129, 0.13), transparent 64%),
+        var(--hf-bg-surface);
+}
+
+@media (min-width: 768px) {
+    .hf-ach-hero {
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 24px;
+        padding: 26px 28px;
+    }
+}
+
+.hf-ach-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: var(--hf-radius-pill);
+    background: var(--hf-bg-tint);
+    border: 1px solid var(--hf-border-subtle);
+    font-family: var(--hf-font-mono);
+    font-size: var(--hf-text-eyebrow);
+    font-weight: 600;
+    letter-spacing: var(--hf-tracking-eyebrow);
+    text-transform: uppercase;
+    color: var(--hf-accent-text-on-tint);
+    margin-bottom: 10px;
+}
+
+.hf-ach-title {
+    font-family: var(--hf-font-display);
+    font-size: clamp(1.625rem, 2.7vw, 2.25rem);
+    font-weight: 600;
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    color: var(--hf-text-primary);
+    margin: 0;
+}
+
+.hf-ach-title em {
+    font-style: italic;
+    font-weight: 500;
+    color: var(--hf-accent-text);
+}
+
+.hf-ach-subtitle {
+    font-family: var(--hf-font-sans);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--hf-text-muted);
+    margin: 8px 0 0;
+    max-width: 56ch;
+}
+
+.hf-ach-hero-counters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.hf-ach-counter-pill {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: var(--hf-radius-lg);
+    background: var(--hf-bg-muted);
+    border: 1px solid var(--hf-border-subtle);
+    min-width: 118px;
+}
+
+.hf-ach-counter-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: var(--hf-bg-tint);
+    border: 1px solid var(--hf-border-subtle);
+    color: var(--hf-accent-text-on-tint);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.hf-ach-counter-val {
+    font-family: var(--hf-font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--hf-text-primary);
+    line-height: 1.15;
+}
+
+.hf-ach-counter-lbl {
+    font-family: var(--hf-font-mono);
+    font-size: 0.6875rem;
+    color: var(--hf-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+/* ==========================================================================
+   Progress Overview & Tier Distribution
+   ========================================================================== */
+.hf-ach-overview {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    padding: 20px 18px;
+    border-radius: var(--hf-radius-xl);
+    background: var(--hf-bg-surface);
+    border: 1px solid var(--hf-border-subtle);
+    box-shadow: var(--hf-shadow-sm);
+    align-items: center;
+}
+
+@media (min-width: 768px) {
+    .hf-ach-overview {
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 24px;
+        padding: 22px 26px;
+    }
+}
+
+@media (min-width: 1024px) {
+    .hf-ach-overview {
+        grid-template-columns: auto minmax(0, 1fr) 290px;
+        gap: 28px;
+    }
+}
+
+.hf-ach-overview-ring {
+    display: flex;
+    justify-content: center;
+}
+
+.hf-ach-overview-center {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+}
+
+.hf-ach-tier-strip {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+@media (min-width: 640px) {
+    .hf-ach-tier-strip {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+.hf-ach-tier-stat {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 8px 10px;
+    border-radius: var(--hf-radius-md);
+    background: var(--hf-bg-muted);
+    border: 1px solid var(--hf-border-subtle);
+}
+
+.hf-ach-tier-name {
+    font-family: var(--hf-font-mono);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: var(--hf-text-secondary);
+}
+
+.hf-ach-tier-count {
+    font-family: var(--hf-font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--hf-accent-text);
+}
+
+.hf-ach-next-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: var(--hf-radius-lg);
+    background: var(--hf-bg-muted);
+    border: 1px solid var(--hf-border-subtle);
+    text-align: left;
+    cursor: pointer;
+    width: 100%;
+    transition: border-color var(--hf-dur-fast) ease, background-color var(--hf-dur-fast) ease;
+}
+
+.hf-ach-next-box:hover:not(:disabled) {
+    background: var(--hf-bg-tint);
+    border-color: var(--hf-border-strong);
+}
+
+.hf-ach-next-box:focus-visible {
+    outline: 2px solid var(--hf-ring-focus);
+    outline-offset: 2px;
+}
+
+.hf-ach-next-box:disabled {
+    cursor: default;
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+    .hf-ach-next-box {
+        grid-column: 1 / -1;
+    }
+}
+
+/* ==========================================================================
+   Filter Bar & Section Headers
+   ========================================================================== */
+.hf-ach-toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+@media (min-width: 1024px) {
+    .hf-ach-toolbar {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+    }
+}
+
+.hf-ach-filter-scroll {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: thin;
+}
+
+.hf-ach-filter-pill {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 6px 14px;
+    border-radius: var(--hf-radius-pill);
+    border: 1px solid var(--hf-border-subtle);
+    background: var(--hf-bg-surface);
+    color: var(--hf-text-secondary);
+    font-family: var(--hf-font-sans);
+    font-size: var(--hf-text-ui);
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+        border-color var(--hf-dur-fast) ease,
+        background-color var(--hf-dur-fast) ease,
+        color var(--hf-dur-fast) ease;
+}
+
+@media (min-width: 1024px) {
+    .hf-ach-filter-pill {
+        min-height: 36px;
+        padding: 5px 12px;
+    }
+}
+
+.hf-ach-filter-pill:hover {
+    border-color: var(--hf-border-strong);
+    color: var(--hf-text-primary);
+}
+
+.hf-ach-filter-pill--active {
+    background: var(--hf-bg-tint);
+    border-color: var(--hf-accent);
+    color: var(--hf-accent-text-on-tint);
+    font-weight: 600;
+}
+
+.hf-ach-filter-pill:focus-visible {
+    outline: 2px solid var(--hf-ring-focus);
+    outline-offset: 2px;
+}
+
+.hf-ach-filter-cnt {
+    font-family: var(--hf-font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 0.6875rem;
+    opacity: 0.85;
+}
+
+.hf-ach-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.hf-ach-section-title-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.hf-ach-section-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: var(--hf-bg-tint);
+    border: 1px solid var(--hf-border-subtle);
+    color: var(--hf-accent-text-on-tint);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.hf-ach-section-icon--locked {
+    background: var(--hf-bg-muted);
+    color: var(--hf-text-muted);
+}
+
+.hf-ach-section-title {
+    font-family: var(--hf-font-sans);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    color: var(--hf-text-primary);
+    margin: 0;
+}
+
+.hf-ach-divider {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 8px 0;
+}
+
+.hf-ach-divider-line {
+    flex: 1;
+    height: 1px;
+    background: var(--hf-border-subtle);
+}
+
+.hf-ach-divider-lbl {
+    font-family: var(--hf-font-mono);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--hf-text-muted);
+}
+
+/* ==========================================================================
+   Gallery Grid & Collectible Cards
+   ========================================================================== */
+.hf-ach-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+}
+
+@media (min-width: 640px) {
+    .hf-ach-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+}
+
+@media (min-width: 1024px) {
+    .hf-ach-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1280px) {
+    .hf-ach-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+.hf-ach-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    height: 100%;
+    padding: 18px;
+    border-radius: var(--hf-radius-lg);
+    background: var(--hf-bg-surface);
+    border: 1px solid var(--hf-border-subtle);
+    border-top-width: 3px;
+    box-shadow: var(--hf-shadow-sm);
+    text-align: left;
+    cursor: pointer;
+    transition:
+        transform var(--hf-dur-base) var(--hf-ease-editorial),
+        box-shadow var(--hf-dur-base) var(--hf-ease-editorial),
+        border-color var(--hf-dur-fast) ease;
+}
+
+.hf-ach-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--hf-shadow-md);
+    border-color: var(--hf-border-strong);
+}
+
+.hf-ach-card:focus-visible {
+    outline: 2px solid var(--hf-ring-focus);
+    outline-offset: 2px;
+}
+
+.hf-ach-card--common {
+    border-top-color: var(--hf-rarity-common-fg);
+}
+
+.hf-ach-card--rare {
+    border-top-color: var(--hf-rarity-rare-fg);
+}
+
+.hf-ach-card--epic {
+    border-top-color: var(--hf-accent);
+}
+
+.hf-ach-card--legendary {
+    border-top-color: var(--hf-accent);
+}
+
+:root[data-theme='dark'] .hf-ach-card--legendary {
+    background:
+        radial-gradient(ellipse 85% 55% at 50% 0%, rgba(16, 185, 129, 0.12), transparent 72%),
+        var(--hf-bg-surface);
+}
+
+:root[data-theme='light'] .hf-ach-card--legendary {
+    background:
+        radial-gradient(ellipse 85% 55% at 50% 0%, rgba(16, 185, 129, 0.14), transparent 72%),
+        var(--hf-bg-surface);
+}
+
+.hf-ach-card--locked {
+    background: var(--hf-bg-muted);
+    border-top-color: var(--hf-border-subtle);
+}
+
+.hf-ach-card--locked:hover {
+    background: var(--hf-bg-surface);
+}
+
+.hf-ach-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.hf-ach-card-badges {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 5px;
+}
+
+.hf-ach-card-name {
+    font-family: var(--hf-font-sans);
+    font-size: 0.96875rem;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--hf-text-primary);
+    margin: 0;
+}
+
+.hf-ach-card-desc {
+    font-family: var(--hf-font-sans);
+    font-size: var(--hf-text-ui);
+    line-height: 1.5;
+    color: var(--hf-text-muted);
+    margin: 0;
+    flex: 1;
+}
+
+.hf-ach-lockbox {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 9px 10px;
+    border-radius: var(--hf-radius-sm);
+    background: var(--hf-bg-surface);
+    border: 1px solid var(--hf-border-subtle);
+    font-size: 0.75rem;
+    line-height: 1.4;
+    color: var(--hf-text-secondary);
+}
+
+:root[data-theme='dark'] .hf-ach-lockbox {
+    background: rgba(15, 23, 42, 0.55);
+}
+
+.hf-ach-card-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 1px solid var(--hf-border-subtle);
+    font-family: var(--hf-font-mono);
+    font-size: 0.6875rem;
+    color: var(--hf-text-muted);
+}
+
+/* ==========================================================================
+   3D Collectible Medallion Emblem (.hf-medallion-*)
+   Both faces explicitly positioned with +/-2px Z separation and no overflow:hidden
+   on the perspective wrapper so rotating coins never disappear or flicker.
+   ========================================================================== */
+.hf-medallion-scene {
+    perspective: 960px;
+    flex-shrink: 0;
+    position: relative;
+}
+
+.hf-medallion-scene--sm {
+    width: 44px;
+    height: 44px;
+}
+
+.hf-medallion-scene--md {
+    width: 58px;
+    height: 58px;
+}
+
+.hf-medallion-scene--lg {
+    width: 118px;
+    height: 118px;
+}
+
+.hf-medallion-stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+}
+
+.hf-medallion-face {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border: 2px solid transparent;
+}
+
+.hf-medallion-face--front {
+    transform: rotateY(0deg) translateZ(2px);
+}
+
+.hf-medallion-face--back {
+    transform: rotateY(180deg) translateZ(2px);
+    padding: 6px;
+    text-align: center;
+}
+
+.hf-medallion-inner-ring {
+    position: absolute;
+    inset: 4px;
+    border-radius: 50%;
+    border: 1px solid currentColor;
+    opacity: 0.24;
+    pointer-events: none;
+}
+
+.hf-medallion-guilloche {
+    position: absolute;
+    inset: 5px;
+    border-radius: 50%;
+    border: 1px dashed currentColor;
+    opacity: 0.35;
+    pointer-events: none;
+}
+
+/* Mineral Tier Materials (Earned) */
+.hf-medallion--common .hf-medallion-face {
+    background: linear-gradient(145deg, #334155 0%, #1E293B 100%);
+    border-color: #94A3B8;
+    color: #F1F5F9;
+    box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.22), 0 6px 14px rgba(15, 23, 42, 0.35);
+}
+
+:root[data-theme='light'] .hf-medallion--common .hf-medallion-face {
+    background: linear-gradient(145deg, #F8FAFC 0%, #E2E8F0 100%);
+    border-color: #64748B;
+    color: #334155;
+    box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.9), 0 6px 14px rgba(15, 23, 42, 0.10);
+}
+
+.hf-medallion--rare .hf-medallion-face {
+    background: linear-gradient(145deg, #134E4A 0%, #0F172A 100%);
+    border-color: #5EEAD4;
+    color: #99F6E4;
+    box-shadow: inset 0 1px 2px rgba(153, 246, 228, 0.28), 0 6px 16px rgba(13, 148, 136, 0.28);
+}
+
+:root[data-theme='light'] .hf-medallion--rare .hf-medallion-face {
+    background: linear-gradient(145deg, #CCFBF1 0%, #99F6E4 100%);
+    border-color: #0F766E;
+    color: #115E59;
+    box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.8), 0 6px 16px rgba(15, 118, 110, 0.16);
+}
+
+.hf-medallion--epic .hf-medallion-face {
+    background: linear-gradient(145deg, #047857 0%, #052E16 100%);
+    border-color: #34D399;
+    color: #ECFDF5;
+    box-shadow: inset 0 1px 3px rgba(167, 243, 208, 0.35), 0 8px 18px rgba(16, 185, 129, 0.32);
+}
+
+:root[data-theme='light'] .hf-medallion--epic .hf-medallion-face {
+    background: linear-gradient(145deg, #10B981 0%, #047857 100%);
+    border-color: #065F46;
+    color: #FFFFFF;
+    box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.4), 0 8px 18px rgba(4, 120, 87, 0.22);
+}
+
+.hf-medallion--legendary .hf-medallion-face {
+    background: radial-gradient(circle at 30% 25%, #065F46 0%, #052E16 65%, #0F172A 100%);
+    border-color: #D1FAE5;
+    color: #D1FAE5;
+    box-shadow:
+        inset 0 0 10px rgba(16, 185, 129, 0.42),
+        0 8px 22px rgba(16, 185, 129, 0.36);
+}
+
+:root[data-theme='light'] .hf-medallion--legendary .hf-medallion-face {
+    background: radial-gradient(circle at 30% 25%, #D1FAE5 0%, #A7F3D0 52%, #6EE7B7 100%);
+    border-color: #052E16;
+    color: #052E16;
+    box-shadow:
+        inset 0 1px 3px rgba(255, 255, 255, 0.85),
+        0 8px 20px rgba(5, 46, 22, 0.18);
+}
+
+/* Muted Mineral Treatment (Locked) */
+.hf-medallion--locked .hf-medallion-face {
+    background: var(--hf-bg-muted);
+    border-color: var(--hf-border-input);
+    color: var(--hf-text-muted);
+    box-shadow: none;
+}
+
+.hf-medallion-lock-chip {
+    position: absolute;
+    bottom: -2px;
+    right: -2px;
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    background: var(--hf-bg-surface);
+    border: 1px solid var(--hf-border-strong);
+    color: var(--hf-text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.hf-medallion-back-xp {
+    font-family: var(--hf-font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    line-height: 1.1;
+}
+
+.hf-medallion-back-tier {
+    font-family: var(--hf-font-mono);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    opacity: 0.88;
+}
+
+/* ==========================================================================
+   Modal Showcase & Closing Banner
+   ========================================================================== */
+.hf-ach-modal-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    padding: 18px 14px;
+    border-radius: var(--hf-radius-lg);
+    background: var(--hf-bg-muted);
+    border: 1px solid var(--hf-border-subtle);
+}
+
+.hf-ach-modal-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.hf-ach-footer-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 20px;
+    border-radius: var(--hf-radius-xl);
+    background: var(--hf-bg-surface);
+    border: 1px solid var(--hf-border-subtle);
+    box-shadow: var(--hf-shadow-sm);
+}
+
+@media (max-width: 1023px) {
+    .hf-ach-modal-controls .hf-btn {
+        min-height: 44px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hf-ach-card,
+    .hf-ach-next-box,
+    .hf-ach-filter-pill {
+        transition-duration: 0.01ms !important;
+    }
+}

@@ -1,6 +1,6 @@
-import React, { forwardRef, useId } from 'react';
+import React, { forwardRef, useId, useState } from 'react';
 import type { LucideIcon } from 'lucide-react';
-import { AlertCircle } from 'lucide-react';
+import { AlertCircle, Eye, EyeOff } from 'lucide-react';
 
 interface AuthFormInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
     /** Plain text label shown above the field */
@@ -9,73 +9,88 @@ interface AuthFormInputProps extends React.InputHTMLAttributes<HTMLInputElement>
     icon: LucideIcon;
     /** If provided, shows an inline error message below the field */
     error?: string;
+    /** Optional callback notified whenever a password visibility toggle changes */
+    onPasswordVisibilityChange?: (visible: boolean) => void;
 }
 
 /**
- * Standardised auth input field.
- * - 48 px height (via .auth-input)
- * - Leading icon
- * - WCAG-compliant inline error (replaces browser-native tooltip)
- * - Fully token-driven — no hardcoded colors
+ * Standardized accessible auth input field powered by unified --hf-* tokens.
+ * Automatically renders an accessible Show/Hide password button for type="password".
  */
 const AuthFormInput = forwardRef<HTMLInputElement, AuthFormInputProps>(
-    ({ label, icon: Icon, error, id: externalId, className, ...rest }, ref) => {
+    (
+        {
+            label,
+            icon: Icon,
+            error,
+            id: externalId,
+            type = 'text',
+            className = '',
+            onPasswordVisibilityChange,
+            ...rest
+        },
+        ref
+    ) => {
         const generatedId = useId();
         const inputId = externalId ?? generatedId;
         const errorId = `${inputId}-err`;
         const hasError = Boolean(error);
 
+        const isPasswordField = type === 'password';
+        const [showPassword, setShowPassword] = useState(false);
+
+        const resolvedType = isPasswordField ? (showPassword ? 'text' : 'password') : type;
+
+        const handleTogglePassword = () => {
+            const next = !showPassword;
+            setShowPassword(next);
+            onPasswordVisibilityChange?.(next);
+        };
+
         return (
-            <div className="flex flex-col">
-                <label htmlFor={inputId} className="auth-label">
+            <div className="hf-field">
+                <label htmlFor={inputId} className="hf-label">
                     {label}
                 </label>
 
-                {/* Input wrapper */}
-                <div className="relative">
-                    {/* Leading icon */}
-                    <span
-                        className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5"
-                        aria-hidden="true"
-                    >
-                        <Icon
-                            className="w-[17px] h-[17px] transition-colors duration-200"
-                            style={{ color: 'var(--auth-input-icon)' }}
-                            strokeWidth={1.75}
-                        />
+                <div className="hf-input-wrap">
+                    <span className="hf-input-icon" aria-hidden="true">
+                        <Icon className="w-[17px] h-[17px]" strokeWidth={1.75} />
                     </span>
 
                     <input
                         ref={ref}
                         id={inputId}
-                        /* Apply error modifier class when invalid */
-                        className={`auth-input pl-10 pr-4 ${hasError ? 'is-error' : ''} ${className ?? ''}`}
+                        type={resolvedType}
+                        className={`hf-input hf-input--lg hf-input--with-icon ${
+                            isPasswordField ? 'hf-input--with-eye' : ''
+                        } ${hasError ? 'is-error' : ''} ${className}`.trim()}
                         aria-describedby={hasError ? errorId : undefined}
-                        aria-invalid={hasError}
-                        /* noValidate is set on the <form> — browser tooltip suppressed */
+                        aria-invalid={hasError || undefined}
                         {...rest}
                     />
+
+                    {isPasswordField && (
+                        <button
+                            type="button"
+                            onClick={handleTogglePassword}
+                            className="hf-auth-eye-btn"
+                            aria-label={showPassword ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}
+                            aria-pressed={showPassword}
+                        >
+                            {showPassword ? (
+                                <EyeOff className="w-4 h-4" aria-hidden="true" />
+                            ) : (
+                                <Eye className="w-4 h-4" aria-hidden="true" />
+                            )}
+                        </button>
+                    )}
                 </div>
 
-                {/* Inline error message — replaces browser tooltip */}
                 {hasError && (
-                    <div
-                        id={errorId}
-                        role="alert"
-                        className="flex items-center gap-1.5 mt-1.5"
-                    >
-                        <AlertCircle
-                            className="w-3.5 h-3.5 flex-shrink-0"
-                            style={{ color: 'var(--auth-error-icon)' }}
-                            aria-hidden="true"
-                            strokeWidth={2}
-                        />
-                        <span
-                            className="text-[12px] font-medium leading-none"
-                            style={{ color: 'var(--auth-error-text)' }}
-                        >
-                            {error}
-                        </span>
+                    <div id={errorId} role="alert" className="hf-field-error">
+                        <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
+                        <span>{error}</span>
                     </div>
                 )}
             </div>

@@ -1,5 +1,5 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import api from '../utils/api';
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import api, { AUTH_EXPIRED_EVENT } from '../utils/api';
 import { User, AuthResponse } from '../types';
 
 interface AuthContextType {
@@ -7,6 +7,7 @@ interface AuthContextType {
     loading: boolean;
     login: (email: string, password: string) => Promise<void>;
     signup: (username: string, email: string, password: string) => Promise<void>;
+    establishSession: (token: string, userData: User) => void;
     logout: () => void;
     updateUser: (user: User) => void;
 }
@@ -25,26 +26,35 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const [user, setUser] = useState<User | null>(null);
     const [loading, setLoading] = useState(true);
 
+    const fetchCurrentUser = useCallback(async () => {
+        try {
+            const response = await api.get<User>('/auth/me');
+            setUser(response.data);
+        } catch {
+            localStorage.removeItem('token');
+            setUser(null);
+        } finally {
+            setLoading(false);
+        }
+    }, []);
+
     useEffect(() => {
-        // Check if user is already logged in
         const token = localStorage.getItem('token');
         if (token) {
             fetchCurrentUser();
         } else {
             setLoading(false);
         }
-    }, []);
+    }, [fetchCurrentUser]);
 
-    const fetchCurrentUser = async () => {
-        try {
-            const response = await api.get<User>('/auth/me');
-            setUser(response.data);
-        } catch (error) {
-            localStorage.removeItem('token');
-        } finally {
+    useEffect(() => {
+        const handleAuthExpired = () => {
+            setUser(null);
             setLoading(false);
-        }
-    };
+        };
+        window.addEventListener(AUTH_EXPIRED_EVENT, handleAuthExpired);
+        return () => window.removeEventListener(AUTH_EXPIRED_EVENT, handleAuthExpired);
+    }, []);
 
     const login = async (email: string, password: string) => {
         const response = await api.post<AuthResponse>('/auth/login', { email, password });
@@ -58,17 +68,25 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setUser(response.data.user);
     };
 
-    const logout = () => {
+    const establishSession = useCallback((token: string, userData: User) => {
+        localStorage.setItem('token', token);
+        setUser(userData);
+        setLoading(false);
+    }, []);
+
+    const logout = useCallback(() => {
         localStorage.removeItem('token');
         setUser(null);
-    };
+    }, []);
 
-    const updateUser = (updatedUser: User) => {
+    const updateUser = useCallback((updatedUser: User) => {
         setUser(updatedUser);
-    };
+    }, []);
 
     return (
-        <AuthContext.Provider value={{ user, loading, login, signup, logout, updateUser }}>
+        <AuthContext.Provider
+            value={{ user, loading, login, signup, establishSession, logout, updateUser }}
+        >
             {children}
         </AuthContext.Provider>
     );

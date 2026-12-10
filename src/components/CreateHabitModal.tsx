@@ -1,36 +1,147 @@
-import { useState } from 'react';
-import api from '../utils/api';
+import React, { useEffect, useState } from 'react';
 import {
-    X, Dumbbell, Book, Code, Apple, Droplet, Moon, Heart, Zap, Clock, Target, Sparkles,
-    Activity, Bike, Footprints, Flame, Salad, Pill, Stethoscope, Weight, Smile, Brain,
-    GraduationCap, BookOpen, Lightbulb, Languages, Calculator, Microscope, Pencil, FileText,
-    Briefcase, Coffee, Laptop, CheckSquare, Calendar, TrendingUp, BarChart, Rocket,
-    Music, Camera, Palette, Gamepad2, Plane, ShoppingBag, Gift, Star,
-    Sun, Cloud, Leaf, Flower2, Trees, Mountain, Waves, Wind,
-    Brush, Film, Mic, Radio, Scissors, Pen, Image, Video,
-    Sparkle, CloudRain, Eye, Ear, Hand, Users, MessageCircle, Phone,
-    Utensils, CupSoda, Pizza, Soup, Cookie, Carrot,
-    Trophy, Award, Medal, Flag, Bell, Timer, Hourglass, CircleDot,
+    Activity,
+    AlertCircle,
+    Apple,
+    Award,
+    BarChart,
+    BarChart2,
+    Bell,
+    Bike,
+    Book,
+    BookOpen,
+    Brain,
+    Briefcase,
+    Brush,
+    Calculator,
+    Calendar,
+    Camera,
+    Carrot,
+    CheckSquare,
+    CircleDot,
+    Clock,
+    Cloud,
+    CloudRain,
+    Code,
+    Coffee,
+    Cookie,
+    CupSoda,
+    Droplet,
+    Dumbbell,
+    Ear,
+    Eye,
+    FileText,
+    Film,
+    Flag,
+    Flame,
+    Flower2,
+    Footprints,
+    Gamepad2,
+    Gift,
+    GraduationCap,
+    Hand,
+    Heart,
+    Hourglass,
+    Image,
+    Languages,
+    Laptop,
+    Leaf,
+    Lightbulb,
+    Medal,
+    MessageCircle,
+    Mic,
+    Microscope,
+    Moon,
+    Mountain,
+    Music,
+    Palette,
+    Pen,
+    Pencil,
+    Phone,
+    Pill,
+    Pizza,
+    Plane,
+    Radio,
+    Rocket,
+    Salad,
+    Scissors,
+    ShoppingBag,
+    Smile,
+    Soup,
+    Sparkle,
+    Sparkles,
+    Star,
+    Stethoscope,
+    Sun,
+    Target,
+    Timer,
+    Trees,
+    TrendingUp,
+    Trophy,
+    Users,
+    Utensils,
+    Video,
+    Waves,
+    Weight,
+    Wind,
+    Zap,
+    type LucideIcon,
 } from 'lucide-react';
+import api from '../utils/api';
+import '../styles/dashboard.css';
+import {
+    Button,
+    InputField,
+    Modal,
+    SearchField,
+    Tabs,
+    TextareaField,
+} from './ui';
 
-interface CreateHabitModalProps {
+export interface CreateHabitModalProps {
+    open?: boolean;
     onClose: () => void;
     onSuccess: () => void;
 }
 
-/* ── Data ── */
-const habitTemplates = [
-    { icon: 'dumbbell', name: 'Exercise', color: 'linear-gradient(135deg,#667eea,#764ba2)', IconComponent: Dumbbell },
-    { icon: 'book', name: 'Reading', color: 'linear-gradient(135deg,#f093fb,#f5576c)', IconComponent: Book },
-    { icon: 'code', name: 'Coding', color: 'linear-gradient(135deg,#4facfe,#00f2fe)', IconComponent: Code },
-    { icon: 'apple', name: 'Healthy Eating', color: 'linear-gradient(135deg,#43e97b,#38f9d7)', IconComponent: Apple },
-    { icon: 'droplet', name: 'Hydration', color: 'linear-gradient(135deg,#fa709a,#fee140)', IconComponent: Droplet },
-    { icon: 'moon', name: 'Sleep', color: 'linear-gradient(135deg,#30cfd0,#330867)', IconComponent: Moon },
-    { icon: 'heart', name: 'Meditation', color: 'linear-gradient(135deg,#a8edea,#fed6e3)', IconComponent: Heart },
-    { icon: 'zap', name: 'Productivity', color: 'linear-gradient(135deg,#ff9a56,#ff6a88)', IconComponent: Zap },
+interface IconOption {
+    icon: string;
+    name: string;
+    IconComponent: LucideIcon;
+}
+
+const colorGradients = [
+    { name: 'Emerald Canopy', value: 'linear-gradient(135deg,#047857,#10B981)' },
+    { name: 'Deep Forest', value: 'linear-gradient(135deg,#052E16,#047857)' },
+    { name: 'Teal Tide', value: 'linear-gradient(135deg,#0F766E,#0D9488)' },
+    { name: 'Sage Moss', value: 'linear-gradient(135deg,#166534,#15803D)' },
+    { name: 'Midnight Pine', value: 'linear-gradient(135deg,#064E3B,#0F172A)' },
+    { name: 'Jade Leaf', value: 'linear-gradient(135deg,#065F46,#059669)' },
+    { name: 'Forest Olive', value: 'linear-gradient(135deg,#365314,#4D7C0F)' },
+    { name: 'Charcoal Slate', value: 'linear-gradient(135deg,#1F2937,#374151)' },
+    { name: 'Obsidian Moss', value: 'linear-gradient(135deg,#022C22,#14532D)' },
+    { name: 'Warm Amber', value: 'linear-gradient(135deg,#92400E,#B45309)' },
+    { name: 'Burnished Ochre', value: 'linear-gradient(135deg,#78350F,#A16207)' },
+    { name: 'Pine Mist', value: 'linear-gradient(135deg,#115E59,#047857)' },
 ];
 
-const iconLibrary = {
+const habitTemplates: {
+    icon: string;
+    name: string;
+    color: string;
+    IconComponent: LucideIcon;
+}[] = [
+        { icon: 'dumbbell', name: 'Exercise', color: colorGradients[0].value, IconComponent: Dumbbell },
+        { icon: 'book', name: 'Reading', color: colorGradients[1].value, IconComponent: Book },
+        { icon: 'code', name: 'Coding', color: colorGradients[2].value, IconComponent: Code },
+        { icon: 'apple', name: 'Healthy Eating', color: colorGradients[3].value, IconComponent: Apple },
+        { icon: 'droplet', name: 'Hydration', color: colorGradients[11].value, IconComponent: Droplet },
+        { icon: 'moon', name: 'Sleep', color: colorGradients[4].value, IconComponent: Moon },
+        { icon: 'heart', name: 'Meditation', color: colorGradients[5].value, IconComponent: Heart },
+        { icon: 'zap', name: 'Productivity', color: colorGradients[9].value, IconComponent: Zap },
+    ];
+
+const iconLibrary: Record<string, IconOption[]> = {
     'Fitness & Health': [
         { icon: 'dumbbell', name: 'Dumbbell', IconComponent: Dumbbell },
         { icon: 'activity', name: 'Activity', IconComponent: Activity },
@@ -132,29 +243,22 @@ const iconLibrary = {
     ],
 };
 
-const colorGradients = [
-    { name: 'Purple Dream', value: 'linear-gradient(135deg,#667eea,#764ba2)' },
-    { name: 'Pink Sunset', value: 'linear-gradient(135deg,#f093fb,#f5576c)' },
-    { name: 'Ocean Blue', value: 'linear-gradient(135deg,#4facfe,#00f2fe)' },
-    { name: 'Fresh Green', value: 'linear-gradient(135deg,#43e97b,#38f9d7)' },
-    { name: 'Sunset Orange', value: 'linear-gradient(135deg,#fa709a,#fee140)' },
-    { name: 'Deep Night', value: 'linear-gradient(135deg,#30cfd0,#330867)' },
-    { name: 'Soft Pink', value: 'linear-gradient(135deg,#a8edea,#fed6e3)' },
-    { name: 'Fire Red', value: 'linear-gradient(135deg,#ff9a56,#ff6a88)' },
-    { name: 'Golden Hour', value: 'linear-gradient(135deg,#f6d365,#fda085)' },
-    { name: 'Cool Mint', value: 'linear-gradient(135deg,#a1c4fd,#c2e9fb)' },
-    { name: 'Royal Purple', value: 'linear-gradient(135deg,#9d50bb,#6e48aa)' },
-    { name: 'Emerald', value: 'linear-gradient(135deg,#11998e,#38ef7d)' },
-];
+const difficultyLevels: {
+    value: 'easy' | 'medium' | 'hard';
+    label: string;
+    xp: number;
+    barColor: string;
+}[] = [
+        { value: 'easy', label: 'Easy', xp: 5, barColor: 'linear-gradient(90deg,#10B981,#34D399)' },
+        { value: 'medium', label: 'Medium', xp: 10, barColor: 'linear-gradient(90deg,#0D9488,#10B981)' },
+        { value: 'hard', label: 'Hard', xp: 20, barColor: 'linear-gradient(90deg,#B45309,#D97706)' },
+    ];
 
-const difficultyLevels = [
-    { value: 'easy', label: 'Easy', color: 'from-green-400 to-emerald-500', xp: 5, barColor: 'linear-gradient(90deg,#4ade80,#34d399)' },
-    { value: 'medium', label: 'Medium', color: 'from-yellow-400 to-orange-500', xp: 10, barColor: 'linear-gradient(90deg,#fbbf24,#f97316)' },
-    { value: 'hard', label: 'Hard', color: 'from-red-400 to-pink-500', xp: 20, barColor: 'linear-gradient(90deg,#f87171,#ec4899)' },
-];
-
-/* ── Component ── */
-export default function CreateHabitModal({ onClose, onSuccess }: CreateHabitModalProps) {
+export default function CreateHabitModal({
+    open = true,
+    onClose,
+    onSuccess,
+}: CreateHabitModalProps) {
     const [mode, setMode] = useState<'template' | 'custom'>('template');
     const [name, setName] = useState('');
     const [description, setDescription] = useState('');
@@ -167,348 +271,439 @@ export default function CreateHabitModal({ onClose, onSuccess }: CreateHabitModa
     const [error, setError] = useState('');
 
     const [iconSearch, setIconSearch] = useState('');
-    const [selectedCustomIcon, setSelectedCustomIcon] = useState<{ icon: string; name: string; IconComponent: any } | null>(null);
+    const [selectedCustomIcon, setSelectedCustomIcon] = useState<IconOption | null>(null);
     const [selectedColor, setSelectedColor] = useState(colorGradients[0].value);
     const [selectedCategory, setSelectedCategory] = useState<string>('All');
 
+    useEffect(() => {
+        if (open) {
+            setError('');
+        }
+    }, [open]);
+
+    const resetForm = () => {
+        setName('');
+        setDescription('');
+        setSelectedTemplate(habitTemplates[0]);
+        setGoalType('daily');
+        setDifficultyLevel('medium');
+        setReminderEnabled(false);
+        setReminderTime('09:00');
+        setIconSearch('');
+        setSelectedCustomIcon(null);
+        setSelectedColor(colorGradients[0].value);
+        setSelectedCategory('All');
+        setMode('template');
+        setError('');
+    };
+
     const getAllIcons = () => {
-        const all: { icon: string; name: string; IconComponent: any; category: string }[] = [];
+        const all: (IconOption & { category: string })[] = [];
         Object.entries(iconLibrary).forEach(([cat, icons]) =>
-            icons.forEach(ic => all.push({ ...ic, category: cat }))
+            icons.forEach((ic) => all.push({ ...ic, category: cat }))
         );
         return all;
     };
 
     const getFilteredIcons = () => {
         let icons = getAllIcons();
-        if (selectedCategory !== 'All') icons = icons.filter(i => i.category === selectedCategory);
+        if (selectedCategory !== 'All') {
+            icons = icons.filter((i) => i.category === selectedCategory);
+        }
         if (iconSearch.trim()) {
-            const s = iconSearch.toLowerCase();
-            icons = icons.filter(i => i.name.toLowerCase().includes(s) || i.category.toLowerCase().includes(s));
+            const query = iconSearch.toLowerCase();
+            icons = icons.filter(
+                (i) =>
+                    i.name.toLowerCase().includes(query) ||
+                    i.category.toLowerCase().includes(query)
+            );
         }
         return icons;
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (loading) return;
         setError('');
-        if (mode === 'custom' && !selectedCustomIcon) {
-            setError('Please select an icon for your custom habit');
+
+        const trimmedName = name.trim();
+        const trimmedDescription = description.trim();
+        if (!trimmedName) {
+            setError('Please enter a habit name.');
             return;
         }
+        if (!trimmedDescription) {
+            setError('Please enter a brief habit description.');
+            return;
+        }
+
+        if (mode === 'custom' && !selectedCustomIcon) {
+            setError('Please select an icon for your custom habit.');
+            return;
+        }
+
         setLoading(true);
         try {
-            const habitData = mode === 'template'
-                ? { name, description, category: selectedTemplate.name, icon: selectedTemplate.icon, color: selectedTemplate.color, goalType, difficultyLevel, reminderTime: reminderEnabled ? reminderTime : null, reminderEnabled }
-                : { name, description, category: 'Custom', icon: selectedCustomIcon!.icon, color: selectedColor, goalType, difficultyLevel, reminderTime: reminderEnabled ? reminderTime : null, reminderEnabled };
+            const habitData =
+                mode === 'template'
+                    ? {
+                        name: trimmedName,
+                        description: trimmedDescription,
+                        category: selectedTemplate.name,
+                        icon: selectedTemplate.icon,
+                        color: selectedTemplate.color,
+                        goalType,
+                        difficultyLevel,
+                        reminderTime: reminderEnabled ? reminderTime : null,
+                        reminderEnabled,
+                    }
+                    : {
+                        name: trimmedName,
+                        description: trimmedDescription,
+                        category: 'Custom',
+                        icon: selectedCustomIcon!.icon,
+                        color: selectedColor,
+                        goalType,
+                        difficultyLevel,
+                        reminderTime: reminderEnabled ? reminderTime : null,
+                        reminderEnabled,
+                    };
+
             await api.post('/habits', habitData);
+            resetForm();
             onSuccess();
-        } catch (err: any) {
-            setError(err.response?.data?.message || 'Failed to create habit');
+        } catch (err: unknown) {
+            const maybeMessage = (err as { response?: { data?: { message?: string } } })
+                ?.response?.data?.message;
+            setError(maybeMessage || 'Failed to create habit. Please try again.');
         } finally {
             setLoading(false);
         }
     };
 
-    const selectedDifficulty = difficultyLevels.find(d => d.value === difficultyLevel)!;
+    const selectedDifficulty = difficultyLevels.find((d) => d.value === difficultyLevel)!;
     const filteredIcons = getFilteredIcons();
     const categories = ['All', ...Object.keys(iconLibrary)];
 
     return (
-        /* ── Backdrop ── */
-        <div className="chm-backdrop" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
-
-            {/* ── Floating Card ── */}
-            <div className="chm-card" role="dialog" aria-modal="true" aria-label="Create New Habit">
-
-                {/* Header */}
-                <div className="chm-header">
-                    <h2 className="chm-title">
-                        <span className="chm-title-icon">
-                            <Sparkles className="w-4 h-4 text-white" />
-                        </span>
-                        Create New Habit
-                    </h2>
-                    <button id="chm-close" className="chm-close-btn" onClick={onClose} aria-label="Close">
-                        <X className="w-4 h-4" />
-                    </button>
-                </div>
-
-                {/* Mode toggle */}
-                <div className="chm-mode-strip">
-                    <button
-                        id="chm-mode-template"
+        <Modal
+            open={open}
+            onClose={() => {
+                if (!loading) onClose();
+            }}
+            title="Create New Habit"
+            subtitle="Choose a curated template or tailor a habit to your daily rhythm."
+            size="lg"
+            footer={
+                <>
+                    <Button
+                        id="chm-cancel"
                         type="button"
-                        className={`chm-mode-btn ${mode === 'template' ? 'chm-mode-btn--active' : ''}`}
-                        onClick={() => setMode('template')}
+                        variant="secondary"
+                        onClick={onClose}
+                        disabled={loading}
                     >
-                        ⚡ Quick Templates
-                    </button>
-                    <button
-                        id="chm-mode-custom"
-                        type="button"
-                        className={`chm-mode-btn ${mode === 'custom' ? 'chm-mode-btn--active' : ''}`}
-                        onClick={() => setMode('custom')}
+                        Cancel
+                    </Button>
+                    <Button
+                        id="chm-submit"
+                        type="submit"
+                        form="hf-create-habit-form"
+                        variant="primary"
+                        loading={loading}
+                        iconLeft={!loading ? <Sparkles className="w-4 h-4" aria-hidden="true" /> : undefined}
                     >
-                        ✨ Custom Habit
-                    </button>
-                </div>
+                        {loading ? 'Creating...' : 'Create Habit'}
+                    </Button>
+                </>
+            }
+        >
+            <form id="hf-create-habit-form" onSubmit={handleSubmit} className="hf-chm-form">
+                <Tabs
+                    ariaLabel="Habit creation mode"
+                    fullWidth
+                    activeId={mode}
+                    onChange={(nextMode) => {
+                        setMode(nextMode as 'template' | 'custom');
+                        setError('');
+                    }}
+                    items={[
+                        {
+                            id: 'template',
+                            label: 'Quick Templates',
+                            icon: <Zap className="w-3.5 h-3.5" aria-hidden="true" />,
+                        },
+                        {
+                            id: 'custom',
+                            label: 'Custom Habit',
+                            icon: <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />,
+                        },
+                    ]}
+                />
 
-                {/* Error */}
-                {error && <div className="chm-error" role="alert">{error}</div>}
-
-                {/* Form */}
-                <form onSubmit={handleSubmit} className="chm-form">
-
-                    {/* ── Habit Name — floating label ── */}
-                    <div className="chm-field">
-                        <div className="chm-input-wrap">
-                            <input
-                                id="chm-name"
-                                type="text"
-                                value={name}
-                                onChange={e => setName(e.target.value)}
-                                className="chm-input"
-                                placeholder=" "
-                                required
-                                autoComplete="off"
-                            />
-                            <label htmlFor="chm-name" className="chm-float-label">
-                                Habit Name *
-                            </label>
-                        </div>
+                {error && (
+                    <div className="hf-chm-error-banner" role="alert">
+                        <AlertCircle className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+                        <span>{error}</span>
                     </div>
+                )}
 
-                    {/* ── Description — floating label ── */}
-                    <div className="chm-field">
-                        <div className="chm-input-wrap">
-                            <textarea
-                                id="chm-description"
-                                value={description}
-                                onChange={e => setDescription(e.target.value)}
-                                className="chm-input"
-                                rows={3}
-                                placeholder=" "
-                                required
-                                style={{ paddingTop: '1rem' }}
-                            />
-                            <label htmlFor="chm-description" className="chm-float-label" style={{ top: '1rem', transform: 'none' }}>
-                                Description *
-                            </label>
+                <InputField
+                    id="chm-name"
+                    label="Habit Name *"
+                    type="text"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="e.g., Morning Mobility, Evening Reading"
+                    required
+                    autoComplete="off"
+                />
+
+                <TextareaField
+                    id="chm-description"
+                    label="Description *"
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    rows={3}
+                    placeholder="Describe the small daily commitment you want to keep..."
+                    required
+                />
+
+                {mode === 'template' && (
+                    <div>
+                        <div className="hf-chm-section-head">
+                            <span className="hf-label">Choose a Template *</span>
+                            <span className="hf-chm-choice-sub">{selectedTemplate.name}</span>
                         </div>
-                    </div>
-
-                    {/* ── Template icon picker ── */}
-                    {mode === 'template' && (
-                        <div>
-                            <p className="chm-section-label">Choose a Template *</p>
-                            <div className="chm-template-grid">
-                                {habitTemplates.map(t => {
-                                    const IC = t.IconComponent;
-                                    return (
-                                        <button
-                                            key={t.icon}
-                                            id={`chm-tpl-${t.icon}`}
-                                            type="button"
-                                            onClick={() => setSelectedTemplate(t)}
-                                            className={`chm-template-btn ${selectedTemplate.icon === t.icon ? 'chm-template-btn--active' : ''}`}
+                        <div className="hf-chm-template-grid">
+                            {habitTemplates.map((t) => {
+                                const IconComp = t.IconComponent;
+                                const active = selectedTemplate.icon === t.icon;
+                                return (
+                                    <button
+                                        key={t.icon}
+                                        id={`chm-tpl-${t.icon}`}
+                                        type="button"
+                                        aria-pressed={active}
+                                        onClick={() => setSelectedTemplate(t)}
+                                        className={`hf-chm-tpl-btn ${active ? 'hf-chm-tpl-btn--active' : ''}`}
+                                    >
+                                        <span
+                                            className="hf-chm-tpl-icon"
+                                            style={{ background: t.color }}
+                                            aria-hidden="true"
                                         >
-                                            <div className="w-11 h-11 rounded-xl flex items-center justify-center" style={{ background: t.color }}>
-                                                <IC className="w-6 h-6 text-white" />
-                                            </div>
-                                            <span className="chm-template-name">{t.name}</span>
-                                        </button>
-                                    );
-                                })}
-                            </div>
+                                            <IconComp className="w-5 h-5" />
+                                        </span>
+                                        <span className="hf-chm-tpl-name">{t.name}</span>
+                                    </button>
+                                );
+                            })}
                         </div>
-                    )}
+                    </div>
+                )}
 
-                    {/* ── Custom icon + color picker ── */}
-                    {mode === 'custom' && (
-                        <>
-                            {/* Icon search */}
-                            <div className="chm-field">
-                                <p className="chm-section-label">
-                                    Choose an Icon *
-                                    {selectedCustomIcon && <span style={{ color: 'var(--color-primary)', fontWeight: 500, textTransform: 'none', letterSpacing: 0 }}>&ensp;{selectedCustomIcon.name}</span>}
-                                </p>
-                                <div className="chm-input-wrap" style={{ marginBottom: '0.5rem' }}>
-                                    <input
-                                        id="chm-icon-search"
-                                        type="text"
-                                        value={iconSearch}
-                                        onChange={e => setIconSearch(e.target.value)}
-                                        className="chm-input"
-                                        placeholder=" "
-                                        autoComplete="off"
-                                    />
-                                    <label htmlFor="chm-icon-search" className="chm-float-label">Search icons…</label>
-                                </div>
-
-                                {/* Category pills */}
-                                <div className="chm-cat-scroll" style={{ marginBottom: '0.5rem' }}>
-                                    {categories.map(cat => (
+                {mode === 'custom' && (
+                    <div className="flex flex-col gap-4">
+                        <div>
+                            <div className="hf-chm-section-head">
+                                <span className="hf-label">Choose an Icon *</span>
+                                {selectedCustomIcon && (
+                                    <span className="hf-chm-choice-sub">
+                                        Selected: {selectedCustomIcon.name}
+                                    </span>
+                                )}
+                            </div>
+                            <SearchField
+                                id="chm-icon-search"
+                                label="Search icons"
+                                value={iconSearch}
+                                onValueChange={setIconSearch}
+                                placeholder="Search icons (e.g., run, book, meditation)..."
+                            />
+                            <div className="hf-chm-cat-row" role="group" aria-label="Icon categories">
+                                {categories.map((cat) => {
+                                    const active = selectedCategory === cat;
+                                    return (
                                         <button
                                             key={cat}
                                             id={`chm-cat-${cat.replace(/\s+/g, '-')}`}
                                             type="button"
+                                            aria-pressed={active}
                                             onClick={() => setSelectedCategory(cat)}
-                                            className={`chm-cat-pill ${selectedCategory === cat ? 'chm-cat-pill--active' : ''}`}
+                                            className={`hf-chm-cat-pill ${active ? 'hf-chm-cat-pill--active' : ''}`}
                                         >
                                             {cat}
                                         </button>
-                                    ))}
-                                </div>
-
-                                {/* Icon grid */}
-                                <div className="chm-icon-grid">
-                                    {filteredIcons.length > 0 ? (
-                                        filteredIcons.map(ic => {
-                                            const IC = ic.IconComponent;
-                                            return (
-                                                <button
-                                                    key={ic.icon}
-                                                    id={`chm-icon-${ic.icon}`}
-                                                    type="button"
-                                                    onClick={() => setSelectedCustomIcon(ic)}
-                                                    className={`chm-icon-btn ${selectedCustomIcon?.icon === ic.icon ? 'chm-icon-btn--active' : ''}`}
-                                                    title={ic.name}
-                                                >
-                                                    <IC className="w-5 h-5" />
-                                                </button>
-                                            );
-                                        })
-                                    ) : (
-                                        <div style={{ gridColumn: '1/-1', textAlign: 'center', padding: '1.5rem', color: 'var(--chm-text-muted)', fontSize: '0.8125rem' }}>
-                                            No icons found
-                                        </div>
-                                    )}
-                                </div>
+                                    );
+                                })}
                             </div>
+                            <div className="hf-chm-icon-grid" role="group" aria-label="Available icons">
+                                {filteredIcons.length > 0 ? (
+                                    filteredIcons.map((ic) => {
+                                        const IconComp = ic.IconComponent;
+                                        const active = selectedCustomIcon?.icon === ic.icon;
+                                        return (
+                                            <button
+                                                key={ic.icon}
+                                                id={`chm-icon-${ic.icon}`}
+                                                type="button"
+                                                aria-label={ic.name}
+                                                aria-pressed={active}
+                                                onClick={() => setSelectedCustomIcon(ic)}
+                                                className={`hf-chm-icon-btn ${active ? 'hf-chm-icon-btn--active' : ''}`}
+                                                title={ic.name}
+                                            >
+                                                <IconComp className="w-5 h-5" aria-hidden="true" />
+                                            </button>
+                                        );
+                                    })
+                                ) : (
+                                    <div
+                                        style={{
+                                            gridColumn: '1 / -1',
+                                            textAlign: 'center',
+                                            padding: '1.25rem',
+                                            color: 'var(--hf-text-muted)',
+                                            fontSize: '0.8125rem',
+                                        }}
+                                    >
+                                        No matching icons found
+                                    </div>
+                                )}
+                            </div>
+                        </div>
 
-                            {/* Color swatches */}
-                            <div>
-                                <p className="chm-section-label">Choose a Color *</p>
-                                <div className="chm-color-grid">
-                                    {colorGradients.map(g => (
+                        <div>
+                            <div className="hf-chm-section-head">
+                                <span className="hf-label">Choose a Color *</span>
+                            </div>
+                            <div className="hf-chm-swatch-grid" role="group" aria-label="Habit accent color">
+                                {colorGradients.map((g) => {
+                                    const active = selectedColor === g.value;
+                                    return (
                                         <button
                                             key={g.name}
                                             id={`chm-color-${g.name.replace(/\s+/g, '-')}`}
                                             type="button"
+                                            aria-label={g.name}
+                                            aria-pressed={active}
                                             onClick={() => setSelectedColor(g.value)}
-                                            className={`chm-color-swatch ${selectedColor === g.value ? 'chm-color-swatch--active' : ''}`}
+                                            className={`hf-chm-swatch ${active ? 'hf-chm-swatch--active' : ''}`}
                                             style={{ background: g.value }}
                                             title={g.name}
                                         />
-                                    ))}
-                                </div>
+                                    );
+                                })}
                             </div>
-                        </>
-                    )}
+                        </div>
+                    </div>
+                )}
 
-                    {/* ── Goal Type — pill selectors ── */}
-                    <div>
-                        <p className="chm-section-label">
-                            <Target className="w-3.5 h-3.5" />
-                            Goal Type *
-                        </p>
-                        <div className="chm-pill-row">
-                            {[
-                                { value: 'daily', label: 'Daily', sub: 'Track every day' },
-                                { value: 'weekly', label: 'Weekly', sub: 'Track per week' },
-                            ].map(g => (
+                <div>
+                    <div className="hf-chm-section-head">
+                        <span className="hf-label inline-flex items-center gap-1.5">
+                            <Target className="w-3.5 h-3.5" aria-hidden="true" />
+                            Goal Cadence *
+                        </span>
+                    </div>
+                    <div className="hf-chm-seg-row">
+                        {[
+                            {
+                                value: 'daily' as const,
+                                label: 'Daily',
+                                sub: 'Track every day',
+                                Icon: Calendar,
+                            },
+                            {
+                                value: 'weekly' as const,
+                                label: 'Weekly',
+                                sub: 'Track per week',
+                                Icon: BarChart2,
+                            },
+                        ].map((g) => {
+                            const active = goalType === g.value;
+                            const IconComp = g.Icon;
+                            return (
                                 <button
                                     key={g.value}
                                     id={`chm-goal-${g.value}`}
                                     type="button"
-                                    onClick={() => setGoalType(g.value as any)}
-                                    className={`chm-sel-pill ${goalType === g.value ? 'chm-sel-pill--active' : ''}`}
+                                    aria-pressed={active}
+                                    onClick={() => setGoalType(g.value)}
+                                    className={`hf-chm-choice ${active ? 'hf-chm-choice--active' : ''}`}
                                 >
-                                    <span className="chm-sel-pill-label">{g.label === 'Daily' ? '📅' : '📊'} {g.label}</span>
-                                    <span className="chm-sel-pill-sub">{g.sub}</span>
+                                    <span className="hf-chm-choice-title">
+                                        <IconComp className="w-4 h-4" aria-hidden="true" />
+                                        {g.label}
+                                    </span>
+                                    <span className="hf-chm-choice-sub">{g.sub}</span>
                                 </button>
-                            ))}
-                        </div>
+                            );
+                        })}
                     </div>
+                </div>
 
-                    {/* ── Difficulty — pill selectors with gradient bar ── */}
-                    <div>
-                        <p className="chm-section-label">
-                            <Sparkles className="w-3.5 h-3.5" />
+                <div>
+                    <div className="hf-chm-section-head">
+                        <span className="hf-label inline-flex items-center gap-1.5">
+                            <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
                             Difficulty *
-                            <span className="chm-section-label-xp">{selectedDifficulty.xp} XP per completion</span>
-                        </p>
-                        <div className="chm-pill-row">
-                            {difficultyLevels.map(d => (
+                        </span>
+                        <span className="hf-chm-choice-sub">
+                            +{selectedDifficulty.xp} XP per completion
+                        </span>
+                    </div>
+                    <div className="hf-chm-seg-row hf-chm-seg-row--3">
+                        {difficultyLevels.map((d) => {
+                            const active = difficultyLevel === d.value;
+                            return (
                                 <button
                                     key={d.value}
                                     id={`chm-diff-${d.value}`}
                                     type="button"
-                                    onClick={() => setDifficultyLevel(d.value as any)}
-                                    className={`chm-sel-pill ${difficultyLevel === d.value ? 'chm-sel-pill--active' : ''}`}
+                                    aria-pressed={active}
+                                    onClick={() => setDifficultyLevel(d.value)}
+                                    className={`hf-chm-choice ${active ? 'hf-chm-choice--active' : ''}`}
                                 >
-                                    <div className="chm-diff-bar" style={{ background: d.barColor }} />
-                                    <span className="chm-sel-pill-label">{d.label}</span>
-                                    <span className="chm-sel-pill-sub">{d.xp} XP</span>
+                                    <span
+                                        className="hf-chm-diff-bar"
+                                        style={{ background: d.barColor }}
+                                        aria-hidden="true"
+                                    />
+                                    <span className="hf-chm-choice-title">{d.label}</span>
+                                    <span className="hf-chm-choice-sub">{d.xp} XP</span>
                                 </button>
-                            ))}
-                        </div>
+                            );
+                        })}
                     </div>
+                </div>
 
-                    {/* ── Reminder ── */}
-                    <div>
-                        <label className="chm-reminder-row" htmlFor="chm-reminder-check">
-                            <input
-                                id="chm-reminder-check"
-                                type="checkbox"
-                                checked={reminderEnabled}
-                                onChange={e => setReminderEnabled(e.target.checked)}
-                                className="chm-checkbox"
+                <div>
+                    <label className="hf-chm-reminder-label" htmlFor="chm-reminder-check">
+                        <input
+                            id="chm-reminder-check"
+                            type="checkbox"
+                            checked={reminderEnabled}
+                            onChange={(e) => setReminderEnabled(e.target.checked)}
+                            className="hf-chm-checkbox"
+                        />
+                        <Clock className="w-4 h-4" aria-hidden="true" />
+                        <span>Set Daily Reminder</span>
+                    </label>
+                    {reminderEnabled && (
+                        <div className="mt-2">
+                            <InputField
+                                id="chm-reminder-time"
+                                label="Reminder time"
+                                type="time"
+                                value={reminderTime}
+                                onChange={(e) => setReminderTime(e.target.value)}
                             />
-                            <span className="chm-reminder-label">
-                                <Clock className="w-3.5 h-3.5" />
-                                Set Daily Reminder
-                            </span>
-                        </label>
-                        {reminderEnabled && (
-                            <div className="chm-input-wrap" style={{ marginTop: '0.625rem' }}>
-                                <input
-                                    id="chm-reminder-time"
-                                    type="time"
-                                    value={reminderTime}
-                                    onChange={e => setReminderTime(e.target.value)}
-                                    className="chm-input"
-                                />
-                            </div>
-                        )}
-                    </div>
-
-                    {/* ── Footer CTA ── */}
-                    <div className="chm-footer">
-                        <button
-                            id="chm-cancel"
-                            type="button"
-                            onClick={onClose}
-                            className="chm-cancel-btn"
-                        >
-                            Cancel
-                        </button>
-                        <button
-                            id="chm-submit"
-                            type="submit"
-                            disabled={loading}
-                            className="chm-submit-btn"
-                        >
-                            {loading ? (
-                                <><div className="chm-spinner" /> Creating…</>
-                            ) : (
-                                <><Sparkles className="w-4 h-4" /> Create Habit</>
-                            )}
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
+                        </div>
+                    )}
+                </div>
+            </form>
+        </Modal>
     );
 }

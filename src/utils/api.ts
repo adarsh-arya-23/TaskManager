@@ -1,14 +1,19 @@
 import axios from 'axios';
 
-// Check if we are running in production (Vercel) or development (Localhost)
 const isProduction = import.meta.env.MODE === 'production';
+const configuredBaseUrl = import.meta.env.VITE_API_URL?.trim();
 
-export const API_BASE_URL = isProduction
-    ? "https://taskmanager-mxeg.onrender.com/api"
-    : "http://localhost:5000/api";
+export const API_BASE_URL =
+    configuredBaseUrl ||
+    (isProduction
+        ? 'https://taskmanager-mxeg.onrender.com/api'
+        : 'http://localhost:5000/api');
+
+export const AUTH_EXPIRED_EVENT = 'hf:auth-expired';
 
 const api = axios.create({
     baseURL: API_BASE_URL,
+    timeout: 35000,
     headers: {
         'Content-Type': 'application/json',
     },
@@ -23,13 +28,23 @@ api.interceptors.request.use((config) => {
     return config;
 });
 
-// Handle 401 errors (unauthorized)
+// Handle 401 errors without wiping out login/signup error feedback
 api.interceptors.response.use(
     (response) => response,
     (error) => {
-        if (error.response?.status === 401) {
+        const status = error.response?.status;
+        const requestUrl = String(error.config?.url || '');
+        const isAuthAttempt =
+            requestUrl.includes('/auth/login') ||
+            requestUrl.includes('/auth/signup') ||
+            requestUrl.includes('/auth/google');
+
+        if (status === 401 && !isAuthAttempt) {
+            const hadToken = Boolean(localStorage.getItem('token'));
             localStorage.removeItem('token');
-            window.location.href = '/login';
+            if (hadToken) {
+                window.dispatchEvent(new CustomEvent(AUTH_EXPIRED_EVENT));
+            }
         }
         return Promise.reject(error);
     }

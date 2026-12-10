@@ -1,0 +1,608 @@
+/* ==========================================================================
+   HabitFlow Phase 2 — Authenticated Application Shell & Navigation (.hf-shell*)
+   Uses unified --hf-* semantic tokens from app-design-system.css.
+   Provides Desktop (>=1024px), Tablet (768px-1023px), and Mobile (320px-767px)
+   navigation without touching Landing, Auth, or inner page widget designs.
+   ========================================================================== */
+
+.hf-shell {
+    display: flex;
+    min-height: 100vh;
+    min-height: 100svh;
+    width: 100%;
+    overflow-x: clip;
+    background-color: var(--hf-bg-canvas);
+    background-image: var(--hf-bg-gradient);
+    color: var(--hf-text-primary);
+    font-family: var(--hf-font-sans);
+}
+
+/* ─── Skip Link ─── */
+.hf-shell-skip {
+    position: absolute;
+    left: 16px;
+    top: -100px;
+    z-index: 100;
+    padding: 10px 18px;
+    border-radius: var(--hf-radius-pill);
+    background: var(--hf-cta-bg);
+    color: var(--hf-cta-text);
+    font-size: var(--hf-text-ui);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.hf-shell-skip:focus {
+    top: 14px;
+    outline: 2px solid var(--hf-ring-focus);
+    outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Desktop & Tablet Sidebar (.hf-sidebar)
+   ========================================================================== */
+.hf-sidebar {
+    display: none;
+}
+
+@media (min-width: 768px) {
+    .hf-sidebar {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        height: 100dvh;
+        width: 256px;
+        flex-shrink: 0;
+        z-index: 40;
+        display: flex;
+        flex-direction: column;
+        padding: 18px 14px 16px;
+        background: var(--hf-bg-sidebar);
+        border-right: 1px solid rgba(209, 250, 229, 0.12);
+        color: var(--hf-text-on-sidebar);
+        box-shadow: 4px 0 24px rgba(5, 46, 22, 0.14);
+        transition: width 220ms var(--hf-ease-editorial), padding 220ms var(--hf-ease-editorial);
+        overflow-y: auto;
+        overflow-x: visible;
+    }
+
+    .hf-sidebar--compact {
+        width: 76px;
+        padding: 18px 10px 16px;
+    }
+
+    /* On tablet (768px-1023px), expanded sidebar floats smoothly over content */
+    @media (max-width: 1023px) {
+        .hf-sidebar--expanded-overlay {
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            z-index: 75;
+            width: 260px;
+            box-shadow: 16px 0 48px rgba(0, 0, 0, 0.45);
+        }
+    }
+}
+
+.hf-sidebar-backdrop {
+    display: none;
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+    .hf-sidebar-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 70;
+        background: var(--hf-backdrop);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+    }
+}
+
+/* Brand Row */
+.hf-sidebar-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 16px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid rgba(209, 250, 229, 0.14);
+}
+
+.hf-sidebar--compact .hf-sidebar-top {
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+}
+
+.hf-sidebar-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--hf-text-on-sidebar);
+    border-radius: var(--hf-radius-md);
+    padding: 4px;
+    min-width: 0;
+}
+
+.hf-sidebar-brand:focus-visible {
+    outline: 2px solid #34D399;
+    outline-offset: 2px;
+}
+
+.hf-collapse-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: var(--hf-radius-sm);
+    border: 1px solid rgba(209, 250, 229, 0.18);
+    background: rgba(255, 255, 255, 0.08);
+    color: #F0FDF4;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.hf-collapse-btn:hover {
+    background: rgba(255, 255, 255, 0.16);
+    border-color: rgba(16, 185, 129, 0.55);
+}
+
+.hf-collapse-btn:focus-visible {
+    outline: 2px solid #34D399;
+    outline-offset: 2px;
+}
+
+/* Primary Nav Links */
+.hf-nav-section-label {
+    font-family: var(--hf-font-mono);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--hf-text-on-sidebar-muted);
+    padding: 0 10px 8px;
+}
+
+.hf-nav-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 18px;
+}
+
+.hf-nav-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-height: 44px;
+    padding: 10px 12px;
+    border-radius: var(--hf-radius-md);
+    font-family: var(--hf-font-sans);
+    font-size: var(--hf-text-body);
+    font-weight: 500;
+    color: rgba(240, 253, 244, 0.80);
+    text-decoration: none;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition:
+        background-color 160ms ease,
+        color 160ms ease,
+        border-color 160ms ease;
+}
+
+.hf-sidebar--compact .hf-nav-item {
+    justify-content: center;
+    padding: 10px;
+}
+
+.hf-nav-item:hover {
+    background: rgba(255, 255, 255, 0.10);
+    color: #FFFFFF;
+}
+
+.hf-nav-item--active {
+    background: rgba(16, 185, 129, 0.22);
+    border-color: rgba(16, 185, 129, 0.44);
+    color: #FFFFFF;
+    font-weight: 600;
+}
+
+.hf-nav-item--active::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 9px;
+    bottom: 9px;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: #34D399;
+}
+
+.hf-sidebar--compact .hf-nav-item--active::before {
+    display: none;
+}
+
+.hf-nav-item:focus-visible {
+    outline: 2px solid #34D399;
+    outline-offset: 2px;
+}
+
+/* Account / Profile Card inside Sidebar */
+.hf-profile-card {
+    margin-top: auto;
+    padding: 12px;
+    border-radius: var(--hf-radius-lg);
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(209, 250, 229, 0.16);
+    margin-bottom: 12px;
+}
+
+.hf-sidebar--compact .hf-profile-card {
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+
+.hf-profile-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.hf-avatar-badge {
+    width: 38px;
+    height: 38px;
+    border-radius: var(--hf-radius-md);
+    background: linear-gradient(135deg, #10B981 0%, #047857 100%);
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--hf-font-sans);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    flex-shrink: 0;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+}
+
+.hf-profile-meta {
+    min-width: 0;
+    flex: 1;
+}
+
+.hf-profile-name {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #FFFFFF;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.hf-profile-level {
+    font-family: var(--hf-font-mono);
+    font-size: 0.72rem;
+    font-variant-numeric: tabular-nums;
+    color: #A7F3D0;
+}
+
+.hf-profile-xp-bar {
+    margin-top: 10px;
+}
+
+.hf-profile-track {
+    width: 100%;
+    height: 5px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.16);
+    overflow: hidden;
+}
+
+.hf-profile-fill {
+    height: 100%;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, #34D399 0%, #D1FAE5 100%);
+    transition: width 320ms var(--hf-ease-editorial);
+}
+
+/* Sidebar Footer Controls (Theme & Sign Out) */
+.hf-sidebar-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(209, 250, 229, 0.14);
+}
+
+.hf-sidebar--compact .hf-sidebar-footer {
+    align-items: center;
+}
+
+.hf-sidebar-action {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 12px;
+    border-radius: var(--hf-radius-md);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--hf-font-sans);
+    font-size: var(--hf-text-ui);
+    font-weight: 500;
+    color: rgba(240, 253, 244, 0.88);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(209, 250, 229, 0.14);
+    cursor: pointer;
+    text-align: left;
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.hf-sidebar--compact .hf-sidebar-action {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+}
+
+.hf-sidebar-action:hover {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(209, 250, 229, 0.28);
+    color: #FFFFFF;
+}
+
+.hf-sidebar-action--danger:hover {
+    background: rgba(239, 68, 68, 0.20);
+    border-color: rgba(248, 113, 113, 0.45);
+    color: #FECACA;
+}
+
+.hf-sidebar-action:focus-visible {
+    outline: 2px solid #34D399;
+    outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Mobile Top Bar & Slide-Over Navigation Drawer (320px - 767px)
+   ========================================================================== */
+.hf-mobile-bar {
+    position: sticky;
+    top: 0;
+    z-index: 45;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    height: 56px;
+    padding: 0 12px;
+    background: var(--hf-bg-header);
+    border-bottom: 1px solid var(--hf-border-subtle);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+}
+
+@media (min-width: 768px) {
+    .hf-mobile-bar {
+        display: none;
+    }
+}
+
+.hf-mobile-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    text-decoration: none;
+    color: var(--hf-text-primary);
+    padding: 4px;
+    border-radius: var(--hf-radius-sm);
+}
+
+.hf-mobile-brand:focus-visible {
+    outline: 2px solid var(--hf-ring-focus);
+    outline-offset: 2px;
+}
+
+.hf-mobile-page-name {
+    font-family: var(--hf-font-display);
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--hf-text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.hf-mobile-bar-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.hf-mobile-menu-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--hf-radius-md);
+    border: 1px solid var(--hf-border-subtle);
+    background: var(--hf-btn-sec-bg);
+    color: var(--hf-text-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.hf-mobile-menu-btn:hover {
+    background: var(--hf-bg-tint);
+    border-color: var(--hf-border-strong);
+}
+
+.hf-mobile-menu-btn:focus-visible {
+    outline: 2px solid var(--hf-ring-focus);
+    outline-offset: 2px;
+}
+
+/* Mobile Drawer Overlay */
+.hf-drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 75;
+    background: var(--hf-backdrop);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+}
+
+.hf-drawer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 80;
+    width: min(300px, 86vw);
+    display: flex;
+    flex-direction: column;
+    padding: 18px 14px 20px;
+    background: var(--hf-bg-sidebar);
+    color: var(--hf-text-on-sidebar);
+    border-right: 1px solid rgba(209, 250, 229, 0.16);
+    box-shadow: 16px 0 48px rgba(0, 0, 0, 0.45);
+    overflow-y: auto;
+}
+
+/* ==========================================================================
+   Main Content Area & Legacy Page Root Compatibility
+   Ensures all 4 pages sit seamlessly inside the unified shell without
+   changing their internal widgets or locking mobile/tablet scrolling.
+   ========================================================================== */
+.hf-shell-content {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.hf-shell-main {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Allow existing page wrappers to inherit the unified shell backdrop & scroll cleanly */
+.hf-shell-main .db-root,
+.hf-shell-main .hd-root,
+.hf-shell-main .ach-root,
+.hf-shell-main .adm-root {
+    min-height: 100%;
+    height: auto;
+    max-height: none;
+    overflow: visible;
+    background: transparent;
+    width: 100%;
+}
+
+/* Dashboard inside AppShell */
+.hf-shell-main .db-main {
+    max-width: 1200px;
+    width: 100%;
+    margin-inline: auto;
+}
+
+/* Habit Detail inside AppShell: keep full data access across all widths */
+.hf-shell-main .hd-content-grid {
+    height: auto;
+    min-height: 100%;
+    overflow: visible;
+}
+
+.hf-shell-main .hd-main {
+    height: auto;
+    overflow: visible;
+}
+
+@media (max-width: 1024px) {
+    .hf-shell-main .hd-content-grid {
+        flex-direction: column;
+    }
+
+    /* Keep Insights / Completion Ring / Details visible below Analytics on tablet & mobile */
+    .hf-shell-main .hd-right-panel {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 1rem;
+        width: 100%;
+        height: auto;
+        border-left: none;
+        border-top: 1px solid var(--hd-border);
+        padding: 1.25rem;
+    }
+}
+
+/* Achievements inside AppShell: ensure wrap-safe mobile topbar */
+.hf-shell-main .ach-topbar {
+    position: sticky;
+    top: 0;
+    height: auto;
+    min-height: 52px;
+    padding: 0.625rem 1.25rem;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+    z-index: 20;
+}
+
+@media (max-width: 767px) {
+    .hf-shell-main .ach-topbar {
+        top: 56px;
+        padding: 0.625rem 1rem;
+    }
+}
+
+.hf-shell-main .ach-body {
+    overflow: visible;
+}
+
+/* Admin inside AppShell: wrap-safe sub-header */
+.hf-shell-main .adm-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+}
+
+@media (max-width: 767px) {
+    .hf-shell-main .adm-topbar {
+        top: 56px;
+    }
+}
+
+.hf-shell-main .adm-topbar-inner {
+    height: auto;
+    min-height: 52px;
+    padding: 0.5rem 1rem;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+}
+
+.hf-shell-main .adm-search-wrap {
+    min-width: 170px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hf-sidebar,
+    .hf-profile-fill,
+    .hf-nav-item,
+    .hf-sidebar-action {
+        transition-duration: 0.01ms !important;
+    }
+}

@@ -1,0 +1,539 @@
+/* ==========================================================================
+   HabitFlow Phase 7 — Authentication Journey & Companion Mascot Stylesheet
+   Scoped under .hf-auth-* and .hf-mascot-* using unified --hf-* tokens.
+   ========================================================================== */
+
+.hf-auth-screen {
+    position: relative;
+    min-height: 100vh;
+    width: 100%;
+    background: var(--hf-bg-gradient);
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+}
+
+.hf-auth-ambient {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+}
+
+:root[data-theme='dark'] .hf-auth-ambient {
+    background:
+        radial-gradient(ellipse 65% 55% at 16% 35%, rgba(16, 185, 129, 0.14), transparent 70%),
+        radial-gradient(ellipse 55% 50% at 86% 80%, rgba(5, 46, 22, 0.72), transparent 65%);
+}
+
+:root[data-theme='light'] .hf-auth-ambient {
+    background:
+        radial-gradient(ellipse 65% 55% at 16% 35%, rgba(16, 185, 129, 0.12), transparent 70%),
+        radial-gradient(ellipse 55% 50% at 86% 80%, rgba(209, 250, 229, 0.75), transparent 65%);
+}
+
+.hf-auth-container {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    max-width: var(--hf-container-auth);
+    margin-inline: auto;
+    padding: 12px 12px 28px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+}
+
+@media (min-width: 375px) {
+    .hf-auth-container {
+        padding: 14px 16px 32px;
+    }
+}
+
+@media (min-width: 768px) {
+    .hf-auth-container {
+        padding: 18px 28px 36px;
+        gap: 16px;
+    }
+}
+
+/* ==========================================================================
+   Top Utility Bar (Back to Landing + Inline ThemeToggle)
+   ========================================================================== */
+.hf-auth-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+}
+
+.hf-auth-home-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 6px 14px 6px 10px;
+    border-radius: var(--hf-radius-pill);
+    background: var(--hf-bg-surface);
+    border: 1px solid var(--hf-border-subtle);
+    color: var(--hf-text-primary);
+    text-decoration: none;
+    font-family: var(--hf-font-sans);
+    font-size: var(--hf-text-ui);
+    font-weight: 600;
+    box-shadow: var(--hf-shadow-sm);
+    transition:
+        border-color var(--hf-dur-fast) ease,
+        background-color var(--hf-dur-fast) ease,
+        transform var(--hf-dur-fast) ease;
+}
+
+.hf-auth-home-link:hover {
+    border-color: var(--hf-border-strong);
+    background: var(--hf-bg-tint);
+    transform: translateY(-1px);
+}
+
+.hf-auth-home-link:focus-visible {
+    outline: 2px solid var(--hf-ring-focus);
+    outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Split Editorial Card
+   ========================================================================== */
+.hf-auth-card {
+    width: 100%;
+    border-radius: var(--hf-radius-2xl);
+    border: 1px solid var(--hf-border-subtle);
+    background: var(--hf-bg-surface);
+    box-shadow: var(--hf-shadow-xl);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+@media (min-width: 768px) {
+    .hf-auth-card {
+        display: grid;
+        grid-template-columns: 5fr 7fr;
+        min-height: 500px;
+    }
+}
+
+/* ── Left: Deep Forest Companion Stage ── */
+.hf-auth-companion-pane {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(155deg, #052E16 0%, #064E3B 54%, #047857 100%);
+    color: #F0FDF4;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid rgba(209, 250, 229, 0.14);
+}
+
+@media (min-width: 768px) {
+    .hf-auth-companion-pane {
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: 32px 28px;
+        gap: 22px;
+        border-bottom: 0;
+        border-right: 1px solid rgba(209, 250, 229, 0.14);
+    }
+}
+
+.hf-auth-orbital-bg {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.22;
+}
+
+.hf-auth-brand-copy {
+    position: relative;
+    z-index: 2;
+    min-width: 0;
+    flex: 1;
+}
+
+@media (min-width: 768px) {
+    .hf-auth-brand-copy {
+        flex: initial;
+        text-align: center;
+    }
+}
+
+.hf-auth-companion-kicker {
+    font-family: var(--hf-font-mono);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #A7F3D0;
+    margin-bottom: 4px;
+}
+
+.hf-auth-companion-sub {
+    display: none;
+    font-family: var(--hf-font-sans);
+    font-size: 0.84rem;
+    line-height: 1.5;
+    color: rgba(240, 253, 244, 0.78);
+    margin: 0;
+    text-align: center;
+    max-width: 28ch;
+    position: relative;
+    z-index: 2;
+}
+
+@media (min-width: 768px) {
+    .hf-auth-companion-sub {
+        display: block;
+    }
+}
+
+/* ==========================================================================
+   HabitFlow Companion Mascot (.hf-mascot-*)
+   ========================================================================== */
+.hf-mascot-wrap {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.hf-mascot-wrap--compact {
+    flex-direction: column;
+    gap: 4px;
+    flex-shrink: 0;
+}
+
+.hf-mascot-stage {
+    width: 148px;
+    height: 148px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+@media (max-width: 767px) {
+    .hf-mascot-stage {
+        width: 60px;
+        height: 60px;
+    }
+}
+
+.hf-mascot-svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.hf-mascot-caption {
+    margin: 0;
+    padding: 6px 14px;
+    border-radius: var(--hf-radius-pill);
+    background: rgba(5, 46, 22, 0.55);
+    border: 1px solid rgba(167, 243, 208, 0.25);
+    font-family: var(--hf-font-sans);
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: #ECFDF5;
+    text-align: center;
+    min-height: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.hf-mascot-mobile-caption {
+    margin-top: 6px;
+    font-family: var(--hf-font-sans);
+    font-size: 0.75rem;
+    color: #D1FAE5;
+    min-height: 1.25em;
+}
+
+@media (min-width: 768px) {
+    .hf-mascot-mobile-caption {
+        display: none;
+    }
+}
+
+/* ── Right: Form Panel ── */
+.hf-auth-form-pane {
+    padding: 20px 18px 24px;
+    background: var(--hf-bg-surface);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+@media (min-width: 375px) {
+    .hf-auth-form-pane {
+        padding: 22px 22px 26px;
+    }
+}
+
+@media (min-width: 768px) {
+    .hf-auth-form-pane {
+        padding: 30px 36px;
+    }
+}
+
+@media (min-width: 1024px) {
+    .hf-auth-form-pane {
+        padding: 34px 48px;
+    }
+}
+
+.hf-auth-form-inner {
+    width: 100%;
+    max-width: 390px;
+    margin-inline: auto;
+}
+
+.hf-auth-heading {
+    font-family: var(--hf-font-display);
+    font-size: clamp(1.625rem, 2.5vw, 2.0625rem);
+    font-weight: 600;
+    line-height: 1.14;
+    letter-spacing: -0.02em;
+    color: var(--hf-text-primary);
+    margin: 0;
+}
+
+.hf-auth-heading em {
+    font-style: italic;
+    font-weight: 500;
+    color: var(--hf-accent-text);
+}
+
+.hf-auth-subcopy {
+    font-family: var(--hf-font-sans);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--hf-text-muted);
+    margin: 6px 0 0;
+}
+
+.hf-auth-social-btn {
+    width: 100%;
+    min-height: 48px;
+    padding: 0 16px;
+    border-radius: var(--hf-radius-md);
+    border: 1px solid var(--hf-border-input);
+    background: var(--hf-bg-muted);
+    color: var(--hf-text-primary);
+    font-family: var(--hf-font-sans);
+    font-size: 0.875rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    cursor: pointer;
+    transition:
+        background-color var(--hf-dur-fast) ease,
+        border-color var(--hf-dur-fast) ease;
+}
+
+.hf-auth-social-btn:hover {
+    background: var(--hf-bg-tint);
+    border-color: var(--hf-border-strong);
+}
+
+.hf-auth-social-btn:focus-visible {
+    outline: 2px solid var(--hf-ring-focus);
+    outline-offset: 2px;
+}
+
+.hf-auth-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 18px 0;
+}
+
+.hf-auth-divider-line {
+    flex: 1;
+    height: 1px;
+    background: var(--hf-border-subtle);
+}
+
+.hf-auth-divider-lbl {
+    font-family: var(--hf-font-mono);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--hf-text-muted);
+}
+
+.hf-auth-global-err {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: var(--hf-radius-md);
+    background: var(--hf-danger-bg);
+    border: 1px solid var(--hf-danger-border);
+    color: var(--hf-danger-fg);
+    font-size: 0.84rem;
+    line-height: 1.45;
+    margin-bottom: 18px;
+}
+
+.hf-auth-form-pane .hf-input--with-eye {
+    padding-right: 46px;
+}
+
+@media (max-width: 767px) {
+    .hf-auth-form-pane .hf-input {
+        font-size: 1rem;
+    }
+}
+
+.hf-auth-eye-btn {
+    position: absolute;
+    right: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 40px;
+    height: 40px;
+    border-radius: var(--hf-radius-sm);
+    border: 0;
+    background: transparent;
+    color: var(--hf-text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: color var(--hf-dur-fast) ease, background-color var(--hf-dur-fast) ease;
+}
+
+@media (max-width: 1023px) {
+    .hf-auth-form-pane .hf-input--with-eye {
+    padding-right: 46px;
+}
+
+@media (max-width: 767px) {
+    .hf-auth-form-pane .hf-input {
+        font-size: 1rem;
+    }
+}
+
+.hf-auth-eye-btn {
+        width: 44px;
+        height: 44px;
+        right: 2px;
+    }
+}
+
+.hf-auth-eye-btn:hover {
+    color: var(--hf-text-primary);
+    background: var(--hf-bg-tint);
+}
+
+.hf-auth-eye-btn:focus-visible {
+    outline: 2px solid var(--hf-ring-focus);
+    outline-offset: 1px;
+}
+
+.hf-auth-text-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 4px 6px;
+    border-radius: var(--hf-radius-sm);
+    border: 0;
+    background: transparent;
+    font-family: var(--hf-font-sans);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--hf-accent-text);
+    cursor: pointer;
+    text-decoration: none;
+}
+
+@media (min-width: 1024px) {
+    .hf-auth-text-btn {
+        min-height: 32px;
+    }
+}
+
+.hf-auth-text-btn:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.hf-auth-text-btn:focus-visible {
+    outline: 2px solid var(--hf-ring-focus);
+    outline-offset: 2px;
+}
+
+.hf-auth-footer {
+    margin-top: 22px;
+    text-align: center;
+    font-size: 0.875rem;
+    color: var(--hf-text-muted);
+}
+
+.hf-auth-switch-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 4px;
+    font-weight: 600;
+    color: var(--hf-accent-text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+@media (min-width: 1024px) {
+    .hf-auth-switch-link {
+        min-height: auto;
+    }
+}
+
+.hf-auth-switch-link:focus-visible {
+    outline: 2px solid var(--hf-ring-focus);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+@media (max-width: 1023px) {
+    .hf-auth-topbar .hf-btn--icon {
+        min-width: 44px;
+        min-height: 44px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hf-auth-home-link,
+    .hf-auth-social-btn,
+    .hf-auth-form-pane .hf-input--with-eye {
+    padding-right: 46px;
+}
+
+@media (max-width: 767px) {
+    .hf-auth-form-pane .hf-input {
+        font-size: 1rem;
+    }
+}
+
+.hf-auth-eye-btn {
+        transition-duration: 0.01ms !important;
+    }
+}

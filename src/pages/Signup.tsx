@@ -1,15 +1,18 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import {
+    AlertCircle,
+    ArrowRight,
+    Lock,
+    Mail,
+    User as UserIcon,
+} from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
-import { Mail, Lock, User, AlertCircle, ArrowRight, CheckCircle, Star, Shield } from 'lucide-react';
 import AuthFormInput from '../components/AuthFormInput';
 import AuthLayout from '../components/AuthLayout';
-
-const BRAND_FEATURES = [
-    { icon: CheckCircle, label: 'Free forever — no credit card' },
-    { icon: Star, label: 'Habit streaks & achievements' },
-    { icon: Shield, label: 'Private & secure by default' },
-];
+import { AuthCompanionPanel } from '../components/mascot/AuthCompanionPanel';
+import { useAuthMascotState } from '../components/mascot/useAuthMascotState';
+import { Button } from '../components/ui';
 
 export default function Signup() {
     const [username, setUsername] = useState('');
@@ -19,32 +22,59 @@ export default function Signup() {
     const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
     const [globalError, setGlobalError] = useState('');
     const [loading, setLoading] = useState(false);
+    const [succeeded, setSucceeded] = useState(false);
 
     const { signup } = useAuth();
     const navigate = useNavigate();
 
-    /* ── Client-side validation ──────────────────── */
+    const {
+        expression,
+        caption,
+        handleFocusField,
+        handleBlurField,
+        notifyTyping,
+        setPasswordVisibility,
+    } = useAuthMascotState({
+        mode: 'signup',
+        loading,
+        succeeded,
+        hasError: Boolean(globalError) || Object.keys(fieldErrors).length > 0,
+    });
+
     const validate = () => {
         const errors: Record<string, string> = {};
-        if (!username.trim())
+        if (!username.trim()) {
             errors.username = 'Full name is required.';
-        if (!email.trim())
+        } else if (username.trim().length < 3) {
+            errors.username = 'Name must be at least 3 characters.';
+        }
+        if (!email.trim()) {
             errors.email = 'Email address is required.';
-        else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
             errors.email = 'Please enter a valid email address.';
-        if (!password)
+        }
+        if (!password) {
             errors.password = 'Password is required.';
-        else if (password.length < 6)
+        } else if (password.length < 6) {
             errors.password = 'Must be at least 6 characters.';
-        if (!confirmPassword)
+        }
+        if (!confirmPassword) {
             errors.confirmPassword = 'Please confirm your password.';
-        else if (password !== confirmPassword)
+        } else if (password !== confirmPassword) {
             errors.confirmPassword = 'Passwords do not match.';
+        }
         return errors;
     };
 
-    const clearField = (field: string) =>
-        setFieldErrors((prev) => { const next = { ...prev }; delete next[field]; return next; });
+    const clearField = (field: string) => {
+        setFieldErrors((prev) => {
+            if (!prev[field]) return prev;
+            const next = { ...prev };
+            delete next[field];
+            return next;
+        });
+        if (globalError) setGlobalError('');
+    };
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -56,10 +86,16 @@ export default function Signup() {
 
         setLoading(true);
         try {
-            await signup(username, email, password);
+            await signup(username.trim(), email.trim(), password);
+            setSucceeded(true);
             navigate('/dashboard');
-        } catch (err: any) {
-            setGlobalError(err.response?.data?.message || 'Failed to create account. Please try again.');
+        } catch (err: unknown) {
+            const axiosLike = err as { response?: { data?: { message?: string } } };
+            const message = !axiosLike?.response
+                ? 'Unable to connect to the server. Please check your connection and try again.'
+                : axiosLike.response.data?.message ||
+                  'Failed to create account. Please try again.';
+            setGlobalError(message);
         } finally {
             setLoading(false);
         }
@@ -67,83 +103,50 @@ export default function Signup() {
 
     return (
         <AuthLayout animationKey="signup">
-            <div className="auth-card auth-fade-in">
+            <div className="hf-auth-card">
+                <AuthCompanionPanel
+                    kicker="HabitFlow Companion"
+                    note="Small repeatable anchors compound into steady, lasting growth."
+                    expression={expression}
+                    caption={caption}
+                />
 
-                {/* ══ LEFT — Brand panel ══ */}
-                <div className="auth-panel-brand" aria-hidden="true">
-
-                    {/* Clean static brand mark */}
-                    <div className="w-20 h-20 rounded-3xl flex items-center justify-center relative z-10" style={{ background: 'linear-gradient(135deg, #16a34a, #15803d)', boxShadow: '0 12px 40px rgba(22,163,74,0.35)' }}>
-                        <Star className="w-10 h-10 text-white" fill="white" />
-                    </div>
-
-                    {/* Copy */}
-                    <div className="text-center mt-8 relative z-10 px-3">
-                        <h2
-                            className="text-[22px] font-semibold tracking-tight leading-snug mb-2.5"
-                            style={{ color: 'var(--auth-brand-text)' }}
-                        >
-                            Start Your Journey
-                        </h2>
-                        <p
-                            className="text-[14px] leading-relaxed mb-7"
-                            style={{ color: 'var(--auth-brand-sub)' }}
-                        >
-                            Join thousands building life-changing habits with HabitFlow.
-                        </p>
-
-                        {/* Feature pills */}
-                        <div className="flex flex-col gap-2.5">
-                            {BRAND_FEATURES.map(({ icon: Icon, label }) => (
-                                <span key={label} className="auth-brand-badge">
-                                    <Icon className="w-3.5 h-3.5 opacity-80" />
-                                    {label}
-                                </span>
-                            ))}
-                        </div>
-                    </div>
-                </div>
-
-                {/* ══ RIGHT — Form panel ══ */}
-                <div className="auth-panel-form">
-                    <div className="max-w-[360px] mx-auto w-full">
-
-                        {/* Heading */}
-                        <div className="mb-7">
-                            <h1
-                                className="text-[30px] font-semibold tracking-tight mb-1.5 leading-tight"
-                                style={{ color: 'var(--auth-form-text)' }}
-                            >
-                                Create{' '}
-                                <span style={{ color: 'var(--auth-primary)' }}>Account</span>
+                <div className="hf-auth-form-pane">
+                    <div className="hf-auth-form-inner">
+                        <div className="mb-5">
+                            <h1 className="hf-auth-heading">
+                                Create <em>account.</em>
                             </h1>
-                            <p className="text-[15px]" style={{ color: 'var(--auth-form-sub)' }}>
-                                Fill in your details to get started for free.
+                            <p className="hf-auth-subcopy">
+                                Every great habit starts somewhere. Let&apos;s grow something consistent.
                             </p>
                         </div>
 
-                        {/* Global error */}
                         {globalError && (
-                            <div className="auth-error mb-5" role="alert">
+                            <div className="hf-auth-global-err" role="alert">
                                 <AlertCircle
-                                    className="w-4 h-4 flex-shrink-0 mt-px"
-                                    style={{ color: 'var(--auth-error-icon)' }}
+                                    className="w-4 h-4 flex-shrink-0 mt-0.5"
                                     aria-hidden="true"
                                 />
-                                <p className="auth-error-text">{globalError}</p>
+                                <span>{globalError}</span>
                             </div>
                         )}
 
-                        {/* Form */}
-                        <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+                        <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3.5">
                             <AuthFormInput
                                 label="Full name"
-                                icon={User}
+                                icon={UserIcon}
                                 id="signup-name"
                                 type="text"
                                 value={username}
-                                onChange={(e) => { setUsername(e.target.value); clearField('username'); }}
-                                placeholder="John Doe"
+                                onFocus={() => handleFocusField('username')}
+                                onBlur={() => handleBlurField('username')}
+                                onChange={(e) => {
+                                    setUsername(e.target.value);
+                                    clearField('username');
+                                    notifyTyping('username');
+                                }}
+                                placeholder="Alex Morgan"
                                 autoComplete="name"
                                 error={fieldErrors.username}
                                 required
@@ -155,7 +158,13 @@ export default function Signup() {
                                 id="signup-email"
                                 type="email"
                                 value={email}
-                                onChange={(e) => { setEmail(e.target.value); clearField('email'); }}
+                                onFocus={() => handleFocusField('email')}
+                                onBlur={() => handleBlurField('email')}
+                                onChange={(e) => {
+                                    setEmail(e.target.value);
+                                    clearField('email');
+                                    notifyTyping('email');
+                                }}
                                 placeholder="name@example.com"
                                 autoComplete="email"
                                 error={fieldErrors.email}
@@ -168,7 +177,16 @@ export default function Signup() {
                                 id="signup-password"
                                 type="password"
                                 value={password}
-                                onChange={(e) => { setPassword(e.target.value); clearField('password'); }}
+                                onFocus={() => handleFocusField('password')}
+                                onBlur={() => handleBlurField('password')}
+                                onChange={(e) => {
+                                    setPassword(e.target.value);
+                                    clearField('password');
+                                    notifyTyping('password');
+                                }}
+                                onPasswordVisibilityChange={(visible) =>
+                                    setPasswordVisibility('password', visible)
+                                }
                                 placeholder="Min. 6 characters"
                                 autoComplete="new-password"
                                 error={fieldErrors.password}
@@ -181,54 +199,48 @@ export default function Signup() {
                                 id="signup-confirm"
                                 type="password"
                                 value={confirmPassword}
-                                onChange={(e) => { setConfirmPassword(e.target.value); clearField('confirmPassword'); }}
+                                onFocus={() => handleFocusField('confirmPassword')}
+                                onBlur={() => handleBlurField('confirmPassword')}
+                                onChange={(e) => {
+                                    setConfirmPassword(e.target.value);
+                                    clearField('confirmPassword');
+                                    notifyTyping('confirmPassword');
+                                }}
+                                onPasswordVisibilityChange={(visible) =>
+                                    setPasswordVisibility('confirmPassword', visible)
+                                }
                                 placeholder="••••••••"
                                 autoComplete="new-password"
                                 error={fieldErrors.confirmPassword}
                                 required
                             />
 
-                            {/* CTA */}
-                            <button
+                            <Button
                                 type="submit"
-                                disabled={loading}
-                                className="auth-btn-primary mt-1"
+                                variant="primary"
+                                size="lg"
+                                fullWidth
+                                loading={loading}
                                 aria-busy={loading}
-                            >
-                                {loading ? (
-                                    <span
-                                        className="w-5 h-5 rounded-full border-2 border-white/30 border-t-white animate-spin"
-                                        aria-label="Creating account…"
-                                    />
-                                ) : (
-                                    <>
-                                        Create Account
+                                className="mt-1"
+                                iconRight={
+                                    !loading ? (
                                         <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                                    </>
-                                )}
-                            </button>
+                                    ) : undefined
+                                }
+                            >
+                                {loading ? 'Creating account...' : 'Create Account'}
+                            </Button>
                         </form>
 
-                        {/* Footer */}
-                        <p
-                            className="mt-6 text-center text-[13px]"
-                            style={{ color: 'var(--auth-footer-text)' }}
-                        >
+                        <p className="hf-auth-footer">
                             Already have an account?{' '}
-                            <Link
-                                to="/login"
-                                className="font-semibold underline underline-offset-2 transition-colors duration-200"
-                                style={{ color: 'var(--auth-link)' }}
-                                onMouseOver={(e) => (e.currentTarget.style.color = 'var(--auth-link-hover)')}
-                                onMouseOut={(e) => (e.currentTarget.style.color = 'var(--auth-link)')}
-                            >
+                            <Link to="/login" className="hf-auth-switch-link">
                                 Sign in
                             </Link>
                         </p>
-
                     </div>
                 </div>
-
             </div>
         </AuthLayout>
     );

@@ -6,6 +6,7 @@ export interface User {
     totalXP: number;
     level: number;
     badges: Badge[];
+    profilePicture?: string;
     createdAt: string;
 }
 

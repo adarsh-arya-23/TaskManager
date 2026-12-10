@@ -4,36 +4,85 @@ import { useTheme } from '../contexts/ThemeContext';
 
 interface ThemeToggleProps {
     floating?: boolean;
+    variant?: 'default' | 'sidebar';
+    showLabel?: boolean;
+    className?: string;
 }
 
-const ThemeToggle: React.FC<ThemeToggleProps> = ({ floating = false }) => {
+/**
+ * Shared ThemeToggle powered by ThemeContext.
+ * - Default mode uses --hf-* semantic tokens for high contrast in both light and dark themes.
+ * - Sidebar mode adapts to the deep-forest AppShell sidebar and mobile drawer.
+ * - Floating mode preserves existing fixed-corner behavior for Auth pages.
+ */
+const ThemeToggle: React.FC<ThemeToggleProps> = ({
+    floating = false,
+    variant = 'default',
+    showLabel = false,
+    className = '',
+}) => {
     const { theme, toggleTheme } = useTheme();
+    const isLight = theme === 'light';
+    const nextModeLabel = isLight ? 'Switch to dark mode' : 'Switch to light mode';
 
-    const baseClasses = floating
-        ? 'fixed top-5 right-5 z-[60] p-2.5 rounded-full border shadow-lg transition-all duration-300 hover:scale-105'
-        : 'p-2 rounded-xl border transition-all duration-200 hover:scale-105';
+    if (variant === 'sidebar') {
+        return (
+            <button
+                type="button"
+                onClick={toggleTheme}
+                className={`hf-sidebar-action ${className}`.trim()}
+                title={nextModeLabel}
+                aria-label={nextModeLabel}
+            >
+                {isLight ? (
+                    <Moon className="w-[18px] h-[18px] flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                ) : (
+                    <Sun className="w-[18px] h-[18px] flex-shrink-0" style={{ color: '#A7F3D0' }} strokeWidth={1.75} aria-hidden="true" />
+                )}
+                {showLabel && (
+                    <span>{isLight ? 'Light Theme' : 'Dark Theme'}</span>
+                )}
+            </button>
+        );
+    }
 
-    const themeClasses = floating
-        ? 'bg-white/10 backdrop-blur-md border-white/20 hover:bg-white/15 hover:border-white/30'
-        : 'bg-white/5 hover:bg-white/10 border-white/10';
+    const floatingStyle: React.CSSProperties = floating
+        ? {
+              position: 'fixed',
+              top: '1.25rem',
+              right: '1.25rem',
+              zIndex: 60,
+          }
+        : {};
 
     return (
         <button
+            type="button"
             onClick={toggleTheme}
-            className={`${baseClasses} ${themeClasses}`}
-            title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
-            aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
+            className={`hf-btn hf-btn--secondary hf-btn--icon ${floating ? 'hf-btn--pill' : ''} ${className}`.trim()}
+            style={{
+                width: '40px',
+                height: '40px',
+                boxShadow: floating ? 'var(--hf-shadow-md)' : undefined,
+                backdropFilter: floating ? 'blur(12px)' : undefined,
+                ...floatingStyle,
+            }}
+            title={nextModeLabel}
+            aria-label={nextModeLabel}
         >
-            {theme === 'light' ? (
+            {isLight ? (
                 <Moon
-                    className="w-[18px] h-[18px] transition-colors duration-200"
-                    style={{ color: '#374151' }}
+                    className="w-[18px] h-[18px]"
+                    style={{ color: 'var(--hf-text-primary)' }}
                     strokeWidth={1.75}
+                    aria-hidden="true"
                 />
             ) : (
                 <Sun
-                    className="w-[18px] h-[18px] text-yellow-400 transition-colors duration-200"
+                    className="w-[18px] h-[18px]"
+                    style={{ color: 'var(--hf-accent-text)' }}
                     strokeWidth={1.75}
+                    aria-hidden="true"
                 />
             )}
         </button>
