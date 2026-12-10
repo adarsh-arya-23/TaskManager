@@ -212,7 +212,14 @@ TaskManager/
 2. Run backend security tests (`npm --prefix server test`) and frontend build checks (`npm run build`) before opening a pull request.
 3. Never commit `.env` files, real connection strings, JWT secrets, or personal data. Place new documentation strictly inside [`docs/`](docs/README.md) rather than adding root `.md` files.
 
-## License & Author
+## License
 
-- **License:** No `LICENSE` file is currently present in this repository. All rights remain unspecified until a formal `LICENSE` file is added.
-- **Repository & Author:** Maintained by [`adarsh-arya-23`](https://github.com/adarsh-arya-23) in [`adarsh-arya-23/TaskManager`](https://github.com/adarsh-arya-23/TaskManager).
+HabitFlow is open-source software licensed under the [MIT License](LICENSE).
+
+You are free to use, modify, and distribute this software in accordance with the terms of the license.
+
+*Third-party dependencies, Google Fonts (`Inter`, `Playfair Display`, `JetBrains Mono`), Lucide icons, bundled skill packages under `.agents/`, and legacy static animation files remain subject to their respective licenses.*
+
+## Author
+
+Maintained by **Adarsh Arya** ([`@adarsh-arya-23`](https://github.com/adarsh-arya-23)) in [`adarsh-arya-23/TaskManager`](https://github.com/adarsh-arya-23/TaskManager).
