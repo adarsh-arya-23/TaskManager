@@ -1,298 +1,218 @@
-# 🔥 HabitFlow - Daily Challenge & Habit Tracking System
+<div align="center">
 
-A beautiful, gamified habit tracking application inspired by LeetCode Daily. Build consistent habits through streaks, XP points, badges, and insightful analytics.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/branding/habitflow-logo-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/branding/habitflow-logo-light.svg" />
+  <img alt="HabitFlow" src="docs/assets/branding/habitflow-logo-light.svg" width="240" />
+</picture>
 
-![Tech Stack](https://img.shields.io/badge/MongoDB-47A248?style=for-the-badge&logo=mongodb&logoColor=white)
-![Express](https://img.shields.io/badge/Express-000000?style=for-the-badge&logo=express&logoColor=white)
-![React](https://img.shields.io/badge/React-61DAFB?style=for-the-badge&logo=react&logoColor=black)
-![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=node.js&logoColor=white)
+<p><strong>Daily Habit Architecture — track routines, protect streaks, earn XP, and inspect long-horizon consistency.</strong></p>
 
-## ✨ Live Link: https://task-manager-kappa-coral.vercel.app/login
+<p>
+  <a href="docs/README.md">Documentation Hub</a> ·
+  <a href="docs/ARCHITECTURE.md">Architecture</a> ·
+  <a href="docs/API_DOCUMENTATION.md">API Reference</a> ·
+  <a href="docs/DEVELOPMENT_GUIDE.md">Local Setup</a> ·
+  <a href="https://task-manager-kappa-coral.vercel.app">Live App (Vercel)</a>
+</p>
 
-## ✨ Features
+<p>
+  <img src="https://img.shields.io/badge/React-18.2-052E16?style=flat-square&logo=react&logoColor=10B981" alt="React 18" />
+  <img src="https://img.shields.io/badge/TypeScript-5.2-052E16?style=flat-square&logo=typescript&logoColor=10B981" alt="TypeScript 5.2" />
+  <img src="https://img.shields.io/badge/Express-4.18-052E16?style=flat-square&logo=express&logoColor=10B981" alt="Express 4.18" />
+  <img src="https://img.shields.io/badge/MongoDB-Mongoose%208-052E16?style=flat-square&logo=mongodb&logoColor=10B981" alt="MongoDB Mongoose 8" />
+</p>
 
-### 🎯 Core Features
-- **User Authentication** - Secure JWT-based signup/login system
-- **Habit Management** - Create, track, and manage multiple habits
-- **Streak Tracking** - Visual streak counter with flame icons
-- **Gamification** - XP points, levels, and achievement badges
-- **Interactive Calendar** - Click to mark days as completed/missed
-- **Progress Analytics** - 30-day charts and completion statistics
-- **Beautiful UI** - Glassmorphism design with smooth animations
-
-### 🎨 Design Highlights
-- Premium glassmorphism effects
-- Gradient backgrounds and smooth animations
-- Responsive design (mobile, tablet, desktop)
-- Custom color palettes for each habit
-- Interactive hover effects and micro-animations
-
-## 🚀 Quick Start
-
-### Prerequisites
-- Node.js (v16 or higher)
-- MongoDB Atlas account (free tier works great!)
-- npm or yarn
-
-### 1️⃣ MongoDB Atlas Setup
-
-**IMPORTANT: You need to set up MongoDB Atlas before running the app!**
-
-1. Go to [MongoDB Atlas](https://www.mongodb.com/cloud/atlas)
-2. Create a free account or sign in
-3. Create a new cluster (free M0 tier is perfect)
-4. Click "Connect" → "Connect your application"
-5. Copy your connection string (it looks like: `mongodb+srv://username:password@cluster0.xxxxx.mongodb.net/`)
-
-### 2️⃣ Installation
-
-```bash
-# Install all dependencies (frontend + backend)
-npm run install:all
-```
-
-### 3️⃣ Environment Configuration
-
-Create a `.env` file in the `server` folder:
-
-```bash
-cd server
-cp .env.example .env
-```
-
-Edit `server/.env` and add your MongoDB connection string:
-
-```env
-MONGODB_URI=mongodb+srv://YOUR_USERNAME:YOUR_PASSWORD@cluster0.xxxxx.mongodb.net/habittracker?retryWrites=true&w=majority
-JWT_SECRET=your_super_secret_jwt_key_change_this
-PORT=5000
-NODE_ENV=development
-```
-
-**Replace:**
-- `YOUR_USERNAME` with your MongoDB username
-- `YOUR_PASSWORD` with your MongoDB password
-- `cluster0.xxxxx` with your actual cluster URL
-- `your_super_secret_jwt_key_change_this` with a random secret string
-
-### 4️⃣ Run the Application
-
-**Terminal 1 - Backend:**
-```bash
-npm run server
-```
-
-**Terminal 2 - Frontend:**
-```bash
-npm run dev
-```
-
-The app will open at `http://localhost:3000`
-
-## 📁 Project Structure
-
-```
-TaskManager/
-├── src/                      # Frontend React app
-│   ├── components/           # Reusable components
-│   │   └── CreateHabitModal.tsx
-│   ├── contexts/             # React contexts
-│   │   └── AuthContext.tsx
-│   ├── pages/                # Page components
-│   │   ├── Login.tsx
-│   │   ├── Signup.tsx
-│   │   ├── Dashboard.tsx
-│   │   └── HabitDetail.tsx
-│   ├── types/                # TypeScript types
-│   │   └── index.ts
-│   ├── utils/                # Utilities
-│   │   └── api.ts
-│   ├── App.tsx               # Main app component
-│   ├── main.tsx              # Entry point
-│   └── index.css             # Global styles
-├── server/                   # Backend Express app
-│   ├── models/               # MongoDB models
-│   │   ├── User.js
-│   │   ├── Habit.js
-│   │   └── DailyLog.js
-│   ├── routes/               # API routes
-│   │   ├── auth.js
-│   │   └── habits.js
-│   ├── middleware/           # Custom middleware
-│   │   └── auth.js
-│   ├── server.js             # Server entry point
-│   └── .env                  # Environment variables
-└── package.json              # Root package.json
-```
-
-## 🎮 How to Use
-
-### Creating Your First Habit
-
-1. **Sign up** for a new account
-2. Click **"New Habit"** on the dashboard
-3. Choose an icon and enter habit details
-4. Click **"Create Habit"**
-
-### Tracking Daily Progress
-
-1. Click on any habit card
-2. Click on calendar days to mark them as completed
-3. Watch your streak grow! 🔥
-4. Earn XP and level up
-
-### Understanding the Stats
-
-- **🔥 Streak** - Consecutive days completed
-- **🏆 Level** - Based on total XP earned
-- **🎯 Completion Rate** - Percentage of days completed
-- **📊 30-Day Chart** - Visual progress over time
-
-## 🛠️ Tech Stack
-
-### Frontend
-- **React 18** with TypeScript
-- **Tailwind CSS** for styling
-- **React Router** for navigation
-- **Recharts** for analytics
-- **Axios** for API calls
-- **date-fns** for date manipulation
-- **Lucide React** for icons
-
-### Backend
-- **Node.js** with Express
-- **MongoDB** with Mongoose
-- **JWT** for authentication
-- **bcryptjs** for password hashing
-- **node-cron** for scheduled tasks
-- **express-validator** for input validation
-
-## 📊 Database Schema
-
-### User
-```javascript
-{
-  username: String,
-  email: String,
-  password: String (hashed),
-  totalXP: Number,
-  level: Number,
-  badges: [Badge]
-}
-```
-
-### Habit
-```javascript
-{
-  userId: ObjectId,
-  name: String,
-  description: String,
-  category: String,
-  icon: String,
-  color: String,
-  currentStreak: Number,
-  longestStreak: Number,
-  totalCompletions: Number,
-  xpPerCompletion: Number
-}
-```
-
-### DailyLog
-```javascript
-{
-  habitId: ObjectId,
-  userId: ObjectId,
-  date: Date,
-  completed: Boolean,
-  note: String,
-  xpEarned: Number
-}
-```
-
-## 🔐 API Endpoints
-
-### Authentication
-- `POST /api/auth/signup` - Create new account
-- `POST /api/auth/login` - Login
-- `GET /api/auth/me` - Get current user
-
-### Habits
-- `GET /api/habits` - Get all user habits
-- `POST /api/habits` - Create new habit
-- `GET /api/habits/:id` - Get single habit
-- `DELETE /api/habits/:id` - Delete habit
-- `GET /api/habits/:id/logs` - Get habit logs
-- `POST /api/habits/:id/logs` - Create daily log
-- `PUT /api/habits/:id/logs/:logId` - Update daily log
-
-## 🎨 Customization
-
-### Adding New Habit Icons
-
-Edit `src/components/CreateHabitModal.tsx`:
-
-```typescript
-const habitTemplates = [
-  { 
-    icon: 'your-icon-name', 
-    name: 'Your Habit', 
-    color: 'linear-gradient(135deg, #color1 0%, #color2 100%)',
-    IconComponent: YourIcon 
-  },
-  // ... more templates
-];
-```
-
-### Changing XP Rewards
-
-Edit habit creation in `server/routes/habits.js`:
-
-```javascript
-xpPerCompletion: 20 // Change from default 10
-```
-
-## 🚀 Future Enhancements
-
-- [ ] Social features & leaderboards
-- [ ] Push notifications & reminders
-- [ ] Mobile app (React Native)
-- [ ] Habit templates & recommendations
-- [ ] Export data to CSV
-- [ ] Dark/Light theme toggle
-- [ ] Habit categories & filters
-- [ ] Weekly/Monthly reports
-- [ ] Achievement badges system
-- [ ] Habit sharing with friends
-
-## 🐛 Troubleshooting
-
-### MongoDB Connection Issues
-- Ensure your IP is whitelisted in MongoDB Atlas
-- Check your connection string is correct
-- Verify username/password are correct
-
-### Port Already in Use
-```bash
-# Change port in server/.env
-PORT=5001
-```
-
-### Frontend Not Connecting to Backend
-- Ensure backend is running on port 5000
-- Check proxy settings in `vite.config.ts`
-
-## 📝 License
-
-MIT License - feel free to use this project for learning or personal use!
-
-## 🙏 Acknowledgments
-
-- Inspired by LeetCode Daily Challenge
-- Icons by [Lucide](https://lucide.dev/)
-- Fonts by [Google Fonts](https://fonts.google.com/)
+</div>
 
 ---
 
-**Built with ❤️ for productivity enthusiasts**
+## Overview
 
-Happy habit building! 🎯🔥
+**HabitFlow** is a full-stack habit tracking and daily productivity SaaS workspace built around measurable consistency rather than cluttered checklists. Users define daily or weekly routines, record day-level completions and notes, protect consecutive-day streaks, accumulate XP and levels, unlock milestone badges, inspect 12-week activity heatmaps and 30-day trends, and export reports to PDF or CSV.
+
+### Problem & Philosophy
+
+Most casual to-do apps reset at midnight without preserving behavioral context, while overly complex productivity suites add friction before the first check-in. HabitFlow pairs an editorial, calm UI (`Playfair Display`, `Inter`, `JetBrains Mono`, emerald-forest tokens across balanced dark and light themes) with fast daily logging, one-record-per-day MongoDB constraints, and clear progress telemetry designed for daily returners, developers tracking deliberate practice, and administrators managing multi-user workspaces.
+
+---
+
+## Live Application
+
+**Explore HabitFlow:** [https://task-manager-kappa-coral.vercel.app/](https://task-manager-kappa-coral.vercel.app/)
+
+Experience the application, explore its interface, and try its habit-tracking workflow.
+
+---
+
+## Visual Walkthrough
+
+The repository tracks source code, SVG identity assets ([`docs/assets/branding/`](docs/assets/branding/)), and formal design specifications ([`design-system/habitflow/`](design-system/habitflow/MASTER.md)). Live raster screenshots are pending manual capture in a desktop/mobile browser because headless Chromium binaries were not available in the build environment.
+
+- Follow the step-by-step capture matrix and viewport specs in [`docs/assets/screenshots/README.md`](docs/assets/screenshots/README.md) (`1440x900` dark/light & `375x812` mobile).
+- Implemented screens ready for capture:
+  1. **Public Landing (`/`)** — Floating capsule navbar, editorial hero, and interactive 3-plane *Habit Rhythm Stage*.
+  2. **Authentication (`/login`, `/signup`)** — Split composition pairing form controls with the 10-state reactive **HabitFlow Companion** mascot plus Google OAuth 2.0 sign-in.
+  3. **Dashboard (`/dashboard`)** — Responsive shell (`AppShell`), time-aware greeting, 4 KPI summary cards, habit collection grid, and lazy-loaded `CreateHabitModal` (8 quick templates + 80+ searchable Lucide icons).
+  4. **Habit Detail (`/habit/:habitId`)** — Monthly activity calendar, `DayLogModal` note editor, 12-week Sunday–Saturday heatmap, Recharts 30-day trend curve, insights rail, and PDF/CSV/clipboard exports.
+  5. **Achievements (`/achievements`)** — 3D collectible botanical-mineral medallions (`BadgeEmblem`) with status/tier filters and front/reverse inspection modal.
+  6. **Admin Console (`/admin`)** — Role-guarded platform telemetry, user search/pagination directory, category breakdown bar chart, user editing/role management, self-protection safeguards, and per-user PDF/CSV exports.
+
+---
+
+## Implemented Features
+
+| Area | Implemented Capabilities |
+|---|---|
+| **Habit Management** | Create daily/weekly habits (`easy` = 5 XP, `medium` = 10 XP, `hard` = 20 XP), pick 8 templates or 80+ searchable Lucide icons & 12 accent gradients, optional reminder flag/time, and cascade-safe deletion (recalculates user XP, level, and habit-linked badges). |
+| **Daily Logging & Streaks** | Create or toggle `Completed`/`Missed` logs with optional reflection notes per calendar date; unique `{ habitId, date }` constraint prevents duplicate daily logs; automatic current and longest streak recalculation. |
+| **Gamification & Badges** | Server-side XP accumulation and leveling (`User.calculateLevel()`), 4 server-awarded badges (`7-day-streak`, `30-day-streak`, `comeback-hero`, `perfect-week`), and a 12-badge frontend showcase catalog across 4 rarity tiers (`common`, `rare`, `epic`, `legendary`). |
+| **Progress Analytics** | Client-computed KPIs (`useHabitStats`, `useStreakCalculator`, `useXPSystem`), interactive month calendar, 12-week heatmap with inline readout, 30-day Recharts line trend, and actionable status insights. |
+| **Exports & Sharing** | On-demand dynamic-imported PDF progress reports (`jsPDF` + `autoTable`), CSV exports (`PapaParse`), and formatted clipboard summaries with `execCommand` fallback. |
+| **Auth & Security** | Email/password signup and login (`bcryptjs` cost 12, 7-day JWT), verified Google OAuth 2.0 (`google-auth-library` `getTokenInfo` / `verifyIdToken`), database-backed token verification, reactive 10-state auth mascot, and theme persistence (`dark`/`light`). |
+| **Administration** | Server-verified `isAdmin` middleware, platform usage metrics, recent activity feed, searchable/paginated user management, account edits, role toggles, cascades on deletion, and HTTP `403` guards preventing admin self-demotion and self-deletion. |
+
+---
+
+## Technology Stack
+
+| Layer | Technologies | Responsibility in HabitFlow |
+|---|---|---|
+| **Frontend** | React 18, TypeScript 5.2, Vite 5, React Router 6 | Route-split SPA (`React.lazy` + `Suspense`), typed models, error boundaries, and protected/admin route guards. |
+| **UI & Styling** | Scoped CSS (`--hf-*` / `.lp-root`), Tailwind CSS 3.3, Framer Motion 12, Lucide Icons | Semantic dark/light design tokens, reusable UI primitives, reduced-motion transitions, and consistent iconography. |
+| **Data Visualization** | Recharts 2.10, custom Calendar & Heatmap grids | 30-day habit trend curve (`LineChart`), monthly status grid, and 12-week intensity matrix. |
+| **Exports** | jsPDF 3, jsPDF AutoTable 5, PapaParse 5.5 | Lazy-loaded PDF report synthesis and RFC-compliant CSV export for habits and admin user audits. |
+| **Backend** | Node.js (ESM), Express 4.18, CORS, `node-cron` | REST API under `/api`, explicit origin allowlist, malformed-JSON handling, and scheduled daily cron hook. |
+| **Database** | MongoDB Atlas, Mongoose 8 | Schema validation, unique/sparse indexes (`User`, `Habit`, `DailyLog`), and aggregation queries. |
+| **Authentication** | `jsonwebtoken` 9, `bcryptjs` 2.4, `google-auth-library` 10.5, `@react-oauth/google` | Stateless 7-day Bearer JWTs checked against MongoDB on each request plus server-verified Google OAuth 2.0. |
+| **Validation** | `express-validator` 7, custom route validators | Input trimming, email/password format rules, `ObjectId` format guards, and role enum enforcement. |
+| **Deployment** | Vercel (`vercel.json`), Render (Node web service), MongoDB Atlas | Static Vite SPA hosting with catch-all rewrites paired with separate Express API and managed Atlas cluster. |
+| **Testing & Checks** | Node built-in `node:test`, TypeScript `tsc`, Vite `build` | Backend HTTP integration/security test suite (`server/tests/`) plus strict compile and bundle checks. |
+
+---
+
+## Quick Start
+
+> For full step-by-step instructions (MongoDB Atlas whitelist, Google OAuth setup, PowerShell/Unix commands, and troubleshooting), see the [Development Guide](docs/DEVELOPMENT_GUIDE.md).
+
+### Prerequisites
+
+- **Node.js** `>= 18` (verified locally on `v22.20.0`) and **npm**
+- A **MongoDB Atlas** cluster (or reachable MongoDB connection URI)
+- Optional: **Google Cloud OAuth 2.0 Web Client ID** for Google Sign-In
+
+### Install Dependencies
+
+```bash
+npm run install:all
+```
+
+### Configure Environment Variables
+
+Create `.env` in the repository root and `server/.env` from [`server/.env.example`](server/.env.example) (never commit real `.env` files):
+
+- **Root `.env` (optional frontend overrides):** `VITE_GOOGLE_CLIENT_ID`, optional `VITE_API_URL`
+- **`server/.env` (required backend):** `MONGODB_URI`, `JWT_SECRET`, `PORT` (`5000`), `NODE_ENV` (`development`), plus optional `GOOGLE_CLIENT_ID`, `FRONTEND_URL`, `ALLOWED_ORIGINS`
+
+### Run Locally
+
+```bash
+# Terminal 1 — Express API (default port 5000)
+npm run server
+
+# Terminal 2 — Vite dev server (port 3000 with /api proxy)
+npm run dev
+```
+
+Run backend security tests and frontend production checks:
+
+```bash
+npm --prefix server test
+npm run build
+```
+
+---
+
+## Architecture Preview
+
+HabitFlow separates presentation, API orchestration, and persistence across three runtime tiers:
+
+```mermaid
+flowchart LR
+    Browser["Browser (React 18 SPA)"] -->|HTTPS JSON + Bearer JWT| API["Express API Server (/api)"]
+    Browser -->|OAuth Token| Google["Google OAuth 2.0"]
+    API -->|Verify Token / UserInfo| Google
+    API -->|Mongoose 8 Queries| Atlas["MongoDB Atlas (Users, Habits, DailyLogs)"]
+```
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for full frontend layering, backend middleware lifecycle, error boundaries, and deployment topology diagrams.
+
+---
+
+## Project Structure
+
+```text
+TaskManager/
+├── index.html                  # Document shell, Google Fonts (Inter, Playfair Display, JetBrains Mono), favicon
+├── vercel.json                 # SPA catch-all rewrite to /index.html
+├── vite.config.ts              # Vite build config & dev /api -> localhost:5000 proxy
+├── public/                     # Static favicon & animation assets
+├── design-system/habitflow/    # Canonical UI/UX design specifications (MASTER, APP_DESIGN_SYSTEM, pages/*)
+├── docs/                       # Engineering architecture, API, DB, ADRs, security, setup, deployment & testing
+├── src/
+│   ├── assets/brand/           # Official Convergent Keystone H SVG symbols & wordmarks
+│   ├── components/             # Domain UI grouped by feature (admin, achievements, brand, dashboard, habit-detail, landing, layout, mascot, ui)
+│   ├── contexts/               # AuthContext (JWT + OAuth session) & ThemeContext (dark/light data-theme)
+│   ├── hooks/                  # Client stats, streak fallback, and XP projection hooks
+│   ├── pages/                  # Route-split page modules (Landing, Login, Signup, Dashboard, HabitDetail, Achievements, AdminDashboard)
+│   ├── styles/                 # Unified --hf-* token system & page-scoped stylesheets
+│   ├── types/                  # Shared TypeScript interfaces (User, Habit, DailyLog, Badge, AuthResponse)
+│   └── utils/                  # Axios client (api.ts), dynamic exports (exportUtils.ts), icon maps, focus trap
+└── server/
+    ├── app.js                  # Testable Express factory, CORS allowlist, route mounting & error handlers
+    ├── server.js               # Startup env validation, MongoDB connection, daily cron job, HTTP listener
+    ├── middleware/             # JWT signature verification & live DB role/account middleware
+    ├── models/                 # Mongoose schemas (User, Habit, DailyLog)
+    ├── routes/                 # /api/auth (standard + Google), /api/habits, /api/admin
+    └── tests/                  # Node built-in HTTP security & Google OAuth test suite
+```
+
+---
+
+## Documentation Navigation
+
+| Document | Focus |
+|---|---|
+| [docs/README.md](docs/README.md) | Documentation hub, reading paths, and legacy doc map |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | System, frontend, backend lifecycle, error handling, and deployment architecture |
+| [docs/SYSTEM_DESIGN.md](docs/SYSTEM_DESIGN.md) | End-to-end runtime workflows, sequence diagrams, streak/XP math, and edge cases |
+| [docs/DATABASE_DESIGN.md](docs/DATABASE_DESIGN.md) | Mongoose schemas, ER model, indexes, cascade deletes, and consistency tradeoffs |
+| [docs/API_DOCUMENTATION.md](docs/API_DOCUMENTATION.md) | Complete REST endpoint specification, validation rules, and payloads |
+| [docs/DESIGN_DECISIONS.md](docs/DESIGN_DECISIONS.md) | Architectural Decision Records (ADRs) with alternatives and trade-offs |
+| [docs/AUTHENTICATION_AND_SECURITY.md](docs/AUTHENTICATION_AND_SECURITY.md) | Password hashing, JWT lifecycle, Google OAuth verification, admin guards, and known gaps |
+| [docs/DEVELOPMENT_GUIDE.md](docs/DEVELOPMENT_GUIDE.md) | Environment setup (PowerShell & Unix), Atlas, Google OAuth, and troubleshooting |
+| [docs/DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md) | Vercel + Render + Atlas production checklist and verification |
+| [docs/TESTING.md](docs/TESTING.md) | Backend `node:test` coverage, TypeScript/Vite build verification, and manual QA matrix |
+| [docs/portfolio/PORTFOLIO_CASE_STUDY.md](docs/portfolio/PORTFOLIO_CASE_STUDY.md) | Archived historical UX & product design case study |
+| [design-system/habitflow/MASTER.md](design-system/habitflow/MASTER.md) | Visual identity, brand marks, typography, and theme token specifications |
+
+---
+
+## Security, Testing & Deployment Summary
+
+- **Security:** Passwords are salted/hashed with `bcryptjs` (12 rounds); JWTs expire in 7 days and are validated against MongoDB on protected requests; Google OAuth tokens are server-verified via `google-auth-library`; admin routes enforce `role === 'admin'` plus HTTP `403` guards blocking self-demotion and self-deletion. Remaining risks (such as absence of API rate limiting, `localStorage` token storage, and unimplemented password reset) are documented transparently in [Authentication & Security](docs/AUTHENTICATION_AND_SECURITY.md).
+- **Testing:** `npm --prefix server test` runs 14 integration tests in `node:test` against real Express routing with mocked DB/OAuth adapters (all 14 passing). `.\node_modules\.bin\tsc --noEmit` and `npm run build` pass with zero errors. Interactive browser QA and frontend component tests remain pending; see [Testing](docs/TESTING.md).
+- **Deployment:** Frontend static bundle deploys to Vercel (`vercel.json` SPA rewrites) targeting a Render Node/Express backend and MongoDB Atlas database (`docs/DEPLOYMENT_GUIDE.md`).
+
+---
+
+## Contributing
+
+1. Inspect [Architecture](docs/ARCHITECTURE.md), [Development Guide](docs/DEVELOPMENT_GUIDE.md), and the relevant page spec under [`design-system/habitflow/`](design-system/habitflow/MASTER.md) before modifying components or routes.
+2. Run backend security tests (`npm --prefix server test`) and frontend build checks (`npm run build`) before opening a pull request.
+3. Never commit `.env` files, real connection strings, JWT secrets, or personal data. Place new documentation strictly inside [`docs/`](docs/README.md) rather than adding root `.md` files.
+
+## License & Author
+
+- **License:** No `LICENSE` file is currently present in this repository. All rights remain unspecified until a formal `LICENSE` file is added.
+- **Repository & Author:** Maintained by [`adarsh-arya-23`](https://github.com/adarsh-arya-23) in [`adarsh-arya-23/TaskManager`](https://github.com/adarsh-arya-23/TaskManager).

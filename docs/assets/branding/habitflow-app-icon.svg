@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="hfAppTile" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#065F46" />
+      <stop offset="55%" stop-color="#047857" />
+      <stop offset="100%" stop-color="#052E16" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#hfAppTile)" />
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="15.25" stroke="#A7F3D0" stroke-opacity="0.28" stroke-width="1.5" />
+  <g transform="translate(10, 10) scale(1.375)">
+    <rect x="5.5" y="8.5" width="5.5" height="18" rx="2.75" fill="#FFFFFF" />
+    <path d="M9.2 15.8C13.6 15.8 16.5 12.2 22.3 12.2V16.6C17.2 16.6 14.3 20.2 9.2 20.2Z" fill="#6EE7B7" />
+    <rect x="21" y="5" width="5.5" height="21.5" rx="2.75" fill="#A7F3D0" />
+  </g>
+</svg>
+

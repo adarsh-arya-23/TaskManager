@@ -1,5 +1,7 @@
 # HabitFlow - Portfolio Case Study
 
+> **Historical Archive Notice:** Preserved under `docs/portfolio/` from the initial January 2026 UX polish milestone. Design tokens, architecture, and verified test/bundle benchmarks now live in [`docs/`](../README.md) and [`design-system/habitflow/MASTER.md`](../../design-system/habitflow/MASTER.md).
+
 ## 🎯 Project Overview
 
 **HabitFlow** is a modern habit tracking application designed to help users build better routines through gamification, progress visualization, and motivational design. Built as a full-stack MERN application with a focus on exceptional UX and production-ready polish.
@@ -821,19 +823,18 @@ This project showcases the ability to:
 
 ## 📚 Documentation
 
-- [Design System](./DESIGN_SYSTEM.md) - Complete design tokens and patterns
-- [Dashboard Polish Summary](./DASHBOARD_POLISH_SUMMARY.md) - All UX enhancements
-- [Responsive Design](./RESPONSIVE_DESIGN.md) - Mobile optimization details
-- [README](./README.md) - Setup and installation guide
+- [Design System](../../design-system/habitflow/MASTER.md) - Unified visual tokens and brand specifications
+- [Design Decisions](../DESIGN_DECISIONS.md) - Architectural and UX decision records
+- [Testing & Responsive Matrix](../TESTING.md) - Automated checks and breakpoint verification checklist
+- [README](../../README.md) - Project overview and quick start
 
 ---
 
 ## 🔗 Links
 
-- **Live Demo**: [Coming Soon]
-- **GitHub Repository**: [Your Repo URL]
-- **Figma Designs**: [Design File URL]
-- **Case Study**: [Portfolio URL]
+- **Live App:** [HabitFlow (Vercel)](https://task-manager-kappa-coral.vercel.app)
+- **GitHub Repository:** [adarsh-arya-23/TaskManager](https://github.com/adarsh-arya-23/TaskManager)
+- **Architecture Docs:** [Documentation Hub](../README.md)
 
 ---
 

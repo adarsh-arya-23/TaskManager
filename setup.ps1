@@ -15,7 +15,7 @@ if (Test-Path $envPath) {
     Write-Host "`n⚠️  IMPORTANT: You need to configure your MongoDB Atlas connection!" -ForegroundColor Red
     Write-Host "   1. Open server\.env in a text editor" -ForegroundColor Yellow
     Write-Host "   2. Replace MONGODB_URI with your MongoDB Atlas connection string" -ForegroundColor Yellow
-    Write-Host "   3. See MONGODB_SETUP.md for detailed instructions`n" -ForegroundColor Yellow
+    Write-Host "   3. See docs\DEVELOPMENT_GUIDE.md for detailed instructions`n" -ForegroundColor Yellow
     
     $openFile = Read-Host "Would you like to open .env file now? (y/n)"
     if ($openFile -eq "y") {
@@ -41,7 +41,7 @@ if (Test-Path ".\server\node_modules") {
 }
 
 Write-Host "`n🚀 Next Steps:" -ForegroundColor Cyan
-Write-Host "   1. Configure MongoDB Atlas (see MONGODB_SETUP.md)" -ForegroundColor White
+Write-Host "   1. Configure MongoDB Atlas (see docs\DEVELOPMENT_GUIDE.md)" -ForegroundColor White
 Write-Host "   2. Update server\.env with your MongoDB connection string" -ForegroundColor White
 Write-Host "   3. Run backend: npm run server" -ForegroundColor White
 Write-Host "   4. Run frontend: npm run dev" -ForegroundColor White
@@ -49,6 +49,6 @@ Write-Host "   5. Open http://localhost:3000 in your browser`n" -ForegroundColor
 
 Write-Host "📚 Documentation:" -ForegroundColor Cyan
 Write-Host "   - README.md - Main documentation" -ForegroundColor White
-Write-Host "   - MONGODB_SETUP.md - MongoDB Atlas setup guide`n" -ForegroundColor White
+Write-Host "   - docs\DEVELOPMENT_GUIDE.md - Environment, Atlas & OAuth setup guide`n" -ForegroundColor White
 
 Write-Host "Happy habit building! 🎯🔥`n" -ForegroundColor Green
